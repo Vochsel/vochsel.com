@@ -1,0 +1,56 @@
+---
+title: How I built 3 games in 20 mins on a boys trip
+date: "2026-11-30"
+excerpt: The first three games took about twenty minutes. Then I spent the rest of the trip shipping fixes while my mates were mid-round.
+visible: false
+---
+
+# How I built 3 games in 20 mins on a boys trip
+
+{/* TODO: where were we, how many of us, and what kicked it off (rain? bored of cards? someone asked for Jackbox?) */}
+Somewhere around the second night of a boys trip, we ran out of things to do on the couch. So I opened my laptop and built some.
+
+Twenty minutes later we had [Quippy](https://quippy.party). The TV is the stage, everyone's phone is the controller. Scan a QR code, type your name, play. No apps, no accounts.
+
+## The three games
+
+**Zinger Duel.** Two people get the same prompt and secretly write the funniest answer they can. Everyone else votes. It's the format you already know from every party game, and it's the format for a reason.
+
+**A second duel.** {/* TODO: what was the second prompt-duel game in the first commit? */}
+
+**Callback Club.** This is the one I actually wanted. Same format, but an AI writes the prompts live, for *your* crew. Round one is built around the people in the room. Round two calls back to the best answers from round one. The final is a callback to the biggest joke of the night.
+
+That last bit is the thing a boxed party game can't do. It knows the in-jokes because it was there for them.
+
+{/* TODO: the best callback of the night. A real one. This is the post. */}
+
+## The twenty minutes is kinda a lie
+
+The first commit really was about twenty minutes of work. Rooms, two duel games, the AI mode, all playable.
+
+What I didn't account for is that once your mates are playing something you made, you can't stop touching it.
+
+The git log from that night is a bit embarrassing. 8:18pm, deploy. 8:27pm, give the host a voice. 9:01pm, countdown calls with "slow roasts" for whoever hasn't answered yet. 9:30pm, profile photos. 10:13pm, a whole new game where you duel with AI images. 1am, a crew stats screen with awards and greatest hits, because someone (me) wanted to see who was actually funniest.
+
+At some point I wrote a deploy script that waits for live games to finish before it ships. That's the clearest sign I'd stopped building a weekend toy and started running a small live service from a couch. I was pushing fixes between rounds.
+
+## What the boys actually wanted
+
+Not what I expected.
+
+{/* TODO: confirm which of these actually landed with the group */}
+The host voice was a hit, especially once it had tones. "Inappropriate chaplain" is a setting now. I'm not going to explain it.
+
+Pictures of each other were the other one. Picture Duel and then Double Take both use a selfie to put your mates into AI images, and the room has to guess which caption is real. Making your friends look stupid is, it turns out, the whole genre.
+
+The stuff I thought was clever (adaptive difficulty when people keep hitting the panic button, bots that pick up the crew's running jokes) nobody noticed. Which is probably the point. When it works it just feels like a good night.
+
+## So, twenty minutes?
+
+I think the honest version is: the *game* took twenty minutes. The *fun* took the rest of the weekend, and it only happened because the people it was for were sitting right next to me telling me what was broken.
+
+I don't know if that's a lesson about AI tools or just about building things for your friends. Probably both.
+
+It's live at [quippy.party](https://quippy.party) if you've got a TV and some mates. Have at it.
+
+\- Ben
