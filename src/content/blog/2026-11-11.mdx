@@ -1,7 +1,7 @@
 ---
 title: Splatting humans
 date: "2026-11-11"
-excerpt: I spent a few days trying to turn one AI image of a person into a 3D splat. The trick wasn't a better trainer, it was frames that agree with each other.
+excerpt: I spent a few days trying to turn one AI image of a person into a 3D splat. The trick wasn't a better trainer, it was frames that agree with each other. Code included.
 visible: false
 ---
 
@@ -9,8 +9,7 @@ import { Splat, Video, Figure, Row } from '../../components/Splat'
 
 # Splatting humans
 
-{/* TODO: link the specific Voxel Kai posts. splat-human.vk.land is the demo site. */}
-Inspired by [these posts from Voxel Kai](https://splat-human.vk.land), I slopped out some Opus 5.5 and Fable 5.2 tokens to see just how one could generate realistic splats of humans.
+Inspired by [Voxel Kai's splat humans](https://splat-human.vk.land), I slopped out some Opus 5.5 and Fable 5.2 tokens to see just how one could generate realistic splats of humans.
 
 One image of a person in. A 3D Gaussian splat you can spin around out.
 
@@ -19,8 +18,8 @@ One image of a person in. A 3D Gaussian splat you can spin around out.
 Here are the best two. Drag them around, and hit **face** to get up close.
 
 <Row>
-  <Splat src="/blog/splat-people/splats/ho-maya" label="maya" caption="HumanOrbit route. 2.6 minutes of training." />
-  <Splat src="/blog/splat-people/splats/ho2-nora-hi-a" label="nora" caption="HumanOrbit at 720p, plus a face anchor (more on that below)." />
+  <Splat src="/blog/splat-people/splats/maya-t" label="maya" caption="HumanOrbit, full body plus three close-ups stitched together." />
+  <Splat src="/blog/splat-people/splats/nora-t" label="nora" caption="Same again. The hand on the hip, which killed an earlier approach, survives." />
 </Row>
 
 Each started life as a single generated photo:
@@ -123,14 +122,53 @@ Bumping the orbit itself to 720p fixed that. It was weirdly the biggest single q
 
 The numbers are a bit funny here. Held-out PSNR barely moves (24.0 → 24.1), which makes sense - it's being scored against soft orbit frames, not the sharp original. Sharpness goes from 0.40 to 0.54 though, and you can see it.
 
-It's not free. The anchored one is 1.35M splats against 640k, so it's twice the download and takes a little longer to load.
+It's not free. The anchored one is 1.35M splats against 640k, so it's twice the download. And once the orbit was at 720p I honestly couldn't tell it was worth it from most angles, so it's off by default now.
 
-{/* Worth saying publicly? HumanOrbit has no licence file and uses the non-commercial VGGT-1B weights, so this is research only for now. */}
+### 5. Close-ups, stitched together
+
+If 720p for the whole body was the biggest win, what about 720p for a *third* of the body?
+
+So I crop the front image into three overlapping bands (top, middle, bottom 40%) and give each one its own HumanOrbit orbit. The video model spends all its pixels on a head and shoulders instead of a whole person. Plus one orbit of the full body, which everything gets lined up to.
+
+Lining them up turned out to be the easy bit. Frame 0 of every orbit is a known crop of the same photo, so a pixel in the head close-up and a pixel in the full-body frame are the same point on the person. Each splat knows its own depth there, which gives a pile of matching 3D points, and from those the scale, rotation and offset between them.
+
+Then the merge. I tried training one new splat on all four orbits' frames, and it came out blurry three times in a row (I never did figure out why). What works is dumber: keep each close-up's own splat, move it into place, and fade its opacity out towards the edge of its band so neighbours cross-fade. No retraining.
+
+That's what the two up the top are. The curls and the embroidery are the close-ups doing their thing.
+
+It's not perfect. Each close-up makes up its own back and sides, and they don't always agree where they overlap. nora has a slightly doubled hem where the middle and bottom bands meet, and maya grew a white stripe on her trousers that only one band believes in.
+
+## Two more, start to finish
+
+To check this wasn't just three lucky people, I cleaned the whole thing up into one command and ran it on two blokes it had never seen.
+
+<Figure src="/blog/splat-people/media/6-men.jpg" alt="Two generated men in a studio: a younger man in an olive chore jacket and an older man in a rust cardigan" caption="theo and walt. GPT Image 2.6 again, this time through Vercel's AI Gateway." />
+
+One prompt each. About 25 minutes later (both at once, everything in parallel on Modal) out came these. A few dollars of GPU each, and I didn't touch anything in between.
+
+<Video src="/blog/splat-people/media/6-men-orbit.mp4" caption="The full-body HumanOrbit orbits. Not a fidget in sight." />
+
+<Row>
+  <Splat src="/blog/splat-people/splats/theo" label="theo" caption="Full body plus three close-ups." />
+  <Splat src="/blog/splat-people/splats/walt" label="walt" caption="Hit face. The freckles are the close-ups." />
+</Row>
+
+The close-ups really earn their keep on faces. Here's walt from the full-body orbit alone, next to the merged one.
+
+<Figure src="/blog/splat-people/media/5-walt-closeups.jpg" alt="Two renders of walt's face; the right one is much sharper, with freckles and knit texture" caption="Left: one full-body orbit. Right: plus the three close-ups. Same angle." />
+
+The merged one does have a faint ghost of an elbow sticking out when you look from the side, which is the seam problem again. I'll take that trade for now.
+
+## Try it
+
+The code's up at [github.com/Vochsel/splat-people](https://github.com/Vochsel/splat-people). One command takes a prompt (or your own photo) to a splat. The front image can come from [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) or [fal](https://fal.ai), and the heavy lifting runs on [Modal](https://modal.com). Everything that didn't make the cut is in an `experiments/` folder, along with the very long lab notes.
+
+One caveat. HumanOrbit doesn't have a licence yet, and its camera step uses VGGT weights that are non-commercial. So this is a fun research toy for now, not something to build a product on.
 
 ## Next
 
 (The splats on this page are rendered with [Spark](https://sparkjs.dev), if you're curious.)
 
-A few things I want to try. HumanOrbit cuts the person out with a hard edge, which leaves a rim of grey backdrop in the hair, so I want to generate the front on a flat colour instead (I'd have done it already, but I ran out of fal credits). A HumanOrbit head close-up stitched into the body. And pushing the orbit past 720p, since that's been the cheapest win so far.
+HumanOrbit cuts the person out with a hard edge, which leaves a rim of grey backdrop in the hair. I want to try generating the front on a flat colour instead and keeping it. Fixing the seams between close-ups is the other one. And fingers. Nobody has good fingers yet.
 
 \- Ben
