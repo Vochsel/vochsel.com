@@ -7,7 +7,7 @@ import rough from 'roughjs'
 
 const PROVIDERS = [
   { name: 'Claude', kind: 'text' },
-  { name: 'fal', kind: 'image + video' },
+  { name: 'Google', kind: 'image + video' },
   { name: 'ElevenLabs', kind: 'audio' },
   { name: '…', kind: 'and the rest' },
 ]
@@ -137,7 +137,7 @@ export function RouterDiagram() {
         className="w-full h-auto select-none rounded-sm"
         style={{ fontFamily: 'Caveat, "Comic Sans MS", cursive', background: c.paper }}
         role="img"
-        aria-label="Without a router, a side project holds separate keys for Claude, fal, ElevenLabs and the rest. With one, a single key goes to the router, which reaches them all."
+        aria-label="Without a router, a side project holds separate keys for Claude, Google, ElevenLabs and the rest. With one, a single key goes to the router, which reaches them all."
       >
         <g ref={ink} />
         {/* left panel text */}
