@@ -1,29 +1,25 @@
 ---
 title: Projects, but not those projects
 date: "2026-12-09"
-excerpt: Claude has a new feature called projects. I hate the name, but I really like what's behind it.
+excerpt: Claude Code has a new feature called projects. I hate the name, but the thing behind it is pretty nifty.
 visible: false
 ---
 
 # Projects, but not those projects
 
-Claude has a new feature called projects. Not to be confused with Claude's other feature called projects.
+Claude Code has a new feature called projects. Not to be confused with Claude's other feature called projects.
 
-I hate that they reused the name. But I get it, naming is hard. Projects, sessions, repos, workspaces, threads, chats... every tool uses them to mean something slightly different, and there's never a clean answer.
+I hate that they reused the name. But, naming is hard. Projects, sessions, repos, workspaces, threads, chats... every tool uses them to mean something slightly different, and there's never a clean answer.
 
-Anyway. The new projects are basically a chat with an orchestrator built in. You talk to the project, and it spins off threads to go and do the actual work. This post was written that way - I asked the project chat for it, and a thread went off and drafted it.
+Anyway. The new projects are kinda just a chat with an orchestrator built in. You talk to the project, and it spins off threads to go and do the actual work. (This post was written that way - I asked the project chat for it, and a thread went off and drafted it.)
 
-{/* TODO(Ben): a real example of a project you've run with a few threads going at once */}
+One neat thing is that multiple git repos can be linked in one project.
 
-The best bit is multiple git repos in one project. Work rarely lives in one repo, and when every session only sees one of them, you end up being the glue. Copy pasting context back and forth between sessions.
+In practice, the orchestrator becomes the place I dump new requests and ask for status.
 
-{/* TODO(Ben): which repos do you actually pair up in one project? */}
+Threads can also send messages between each other, and up and down to the coordinator. There's also renaming threads - and linking a thread to an external work object (like a PR). Pretty nifty.
 
-The built-in orchestrator is great too. I talk to one thing, wander off, and come back to results instead of a pile of tabs.
-
-Inter-thread messaging is also great. If one thread needs something from another, it just asks. I'm no longer the messenger.
-
-If I had one wish, it would be one more level. Threads that spawn their own threads, or chat amongst themselves without going back through the coordinator. Although maybe you already get that by messaging other projects? A project talking to another project is kinda just a nested thread. I haven't pushed on that yet.
+Only thing I'd want is one more level. Right now it's project -> threads, and that's it (well, threads can use subagents, but they can't start their own threads). Maybe that's what messaging other projects is for...
 
 Still hate the name though.
 
