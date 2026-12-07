@@ -1,32 +1,22 @@
 ---
 title: One key to rule them all
 date: "2026-12-07"
-excerpt: I started using API routers to swap between LLMs. I kept using them because they put image, video and text behind one key.
+excerpt: Routers didn't really make sense to me at first. Now that image and video models sit behind the same key, I see a lot of value.
 visible: false
 ---
 
 # One key to rule them all
 
-I've become a bit of a router guy.
+Initially routers like [OpenRouter](https://openrouter.ai) or [Vercel's AI Gateway](https://vercel.com/ai-gateway) didn't really make sense to me.
 
-Not the wifi kind. The [OpenRouter](https://openrouter.ai) kind, where you hit one API and it forwards your request to whichever model you asked for.
+However, with more image and video models landing behind the one key, I see a lot of value.
 
-The obvious pitch is LLM routing. Swap Claude for GPT for Gemini by changing a string, compare outputs, fall back when one provider is having a bad day. That's genuinely useful, and it's why I signed up.
-
-But it's not why I've stuck around.
-
-The thing I actually love is that image, video and text all live behind the same key. One account, one bill, one SDK. When I'm jamming on a side project and suddenly want it to generate a thumbnail, or a little video clip, I don't have to go sign up for another service, find another dashboard, and paste another secret into another `.env`.
-
-{/* TODO(Ben): a concrete side project where this saved you, e.g. "On [project], I went from text-only to generating [images/video] in [however long]" */}
-
-That friction sounds small. It isn't. For quick projects, the setup tax is often what kills the idea before it gets interesting.
+One account, one bill, one SDK. When I'm jamming on a side project and want it to make a thumbnail or a little video clip, I don't have to sign up for another service and paste another key into another `.env`.
 
 --
 
-The catch? It's a bit more expensive. You're paying for the convenience, and the middleman takes a cut.
+It's a bit more expensive. You're paying for the convenience, and Vercel takes a bit more $$. But for small, rapid side projects, that's easier than going to fal, Claude, ElevenLabs etc. to top up credits on each one.
 
-For anything at real scale I'd probably go direct to the providers. But for weekend builds and "I wonder if..." prototypes, I'm happy to pay a little extra to never think about it.
-
-I guess it's the same deal as most convenience. You overpay slightly, and in return you actually ship the thing.
+For anything at real scale, definitely go direct to the providers.
 
 \- Ben
