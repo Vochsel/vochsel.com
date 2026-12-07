@@ -55,6 +55,7 @@ function ProjectCard({
     <Link
       ref={cardRef}
       to={project.href}
+      {...externalProps(project.href)}
       onPointerMove={handlePointerMove}
       onPointerDown={resetParallax}
       onPointerLeave={resetParallax}
@@ -132,6 +133,7 @@ export default function Landing() {
     'bg-[#ddf1d5]/70 dark:bg-[#20301f]/85',
     'bg-[#ffe1bd]/70 dark:bg-[#3a2a1a]/85',
     'bg-[#e6ddff]/70 dark:bg-[#28213d]/85',
+    'bg-[#d6f0ee]/70 dark:bg-[#1a3331]/85',
   ]
 
   return (
@@ -160,7 +162,7 @@ export default function Landing() {
                 key={project.name}
                 project={project}
                 tint={cardColours[index]}
-                wide={index === currentProjects.length - 1}
+                wide={currentProjects.length % 2 === 1 && index === currentProjects.length - 1}
                 eager={index < 2}
               />
             ))}

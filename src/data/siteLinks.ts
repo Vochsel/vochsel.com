@@ -59,6 +59,14 @@ export const currentProjects: CurrentProject[] = [
     imageAlt: 'Four models wearing the Unprompted clothing collection in a studio',
     imagePosition: 'center 30%',
   },
+  {
+    name: 'Plana',
+    href: 'https://plana.fyi',
+    type: 'Software',
+    description: 'Job management for signage and events, from plan to packdown.',
+    image: 'https://www.plana.fyi/opengraph-image?3ad5dd2924307176',
+    imageAlt: 'Plana, job management for signage and events',
+  },
 ]
 
 export const pastProjects: PastProject[] = [
