@@ -1,6 +1,6 @@
 ---
 name: ben-writing-style
-description: Draft, rewrite, or edit blog posts, essays, announcements, and personal writing in Ben's established voice. Use whenever writing should sound like Ben or match the tone of his posts on vochsel.com.
+description: Draft, rewrite, or edit blog posts, tweets (X), LinkedIn posts, announcements, and personal writing in Ben's voice, with the right nuance for each platform. Use whenever writing should sound like Ben.
 ---
 
 # Ben's writing style
@@ -87,11 +87,59 @@ He says uncomfortable things flatly and doesn't dress them up: "I regret pivotin
 
 He also undercuts his own hype: "not as cool as the vibe would have you think", "Like I found here - it is still VITAL you check the work of these models."
 
-## Registers
+## Per platform
 
-- **Blog**: as above. Sentence case, signed `\- Ben`.
-- **Tweets**: all lowercase, one line, no full stop, often trailing "...": "at the moment everything feels possible - and yet also nothing at all", "everyone gets to nodes eventually", "its funny that in a world of ai agents writing all the code - people know less of what libraries it's using, but still brag about the language it uses..."
-- **LinkedIn**: same voice, a bit more upbeat, short one-line paragraphs, the odd emoji (😅 🤯), ends with a question or a P.s. ("Would love people's thoughts here!"). His promo posts for Magpai/Arg ("Comment BIRD in the comments") are a sales register; don't use that in blog posts.
+Same person everywhere, but the dial moves. Numbers below come from counting his actual posts (Dec 2026). Emails are covered by the separate `ben-voice` skill.
+
+### Blog (vochsel.com)
+
+As described above: sentence case, 150 to 250 words, short paragraphs, brackets and ` - `, signed `\- Ben`. The most reflective register, and the only place he writes in full paragraphs.
+
+### X posts (@Vochsel, ~390 posts from 2024 to 2026)
+
+- **Lowercase.** 94% of his 2026 posts start lowercase and 87% have no capitals at all, including "i", "claude", "openai", "ai". (In 2024 it was closer to half, so the lowercase is getting stronger.)
+- **Short.** Median 10 words, 90% under 25. Most are one line; about a quarter break into two or three lines.
+- **No full stop at the end** (0% in 2026). No em dashes ever. Ellipsis in about 1 in 5. Spaced ` - ` in about 1 in 7.
+- Questions in about 1 in 6, mostly as a bit, not real engagement bait: "who is building hr for all these assistants", "where's the polymarket for betting on saas features".
+- Emoji rarely (3% in 2026), and when used it's 🤯. Exclamation marks almost never.
+- Kinds of post he repeats:
+  - a deadpan one-liner take: "work is changing", "make something agents want", "everyone gets to nodes eventually", "i have solved knowledge work"
+  - a dry reaction to news or someone else's post (about a quarter are quote posts): "i guess jensen took foreign affairs into his own hands...", "notion users really dont like notion ai do they..."
+  - a self-own: "yes it did take me 24 hours to come up with this", "building. too. many. things"
+  - showing something he made, in one line over a video: "ok, vibe coding my blog, from my 3D agent world... 🤯", "farm engineering > loop engineering / my pr's show up as crops in my farm"
+  - a meme format: "me everyday: / don't make an ai whiteboard startup / don't make an ai whiteboard startup..."
+- Slang is fine here and nowhere else: ngmi, iykyk, goat, ayo, whodathunk, "lil guy", "claude recreate nanite please no mistakes".
+- His 2024 launch tweets were capitalised and salesy ("Run ChatGPT on a schedule (cron jobs)... @OpenAI didn't do it, so I did. DM me if you want to try it"). That's the older self. Write like 2026.
+
+### X replies
+
+- Even shorter: median 9 words, 86% lowercase.
+- Often one or two words: "guilty", "literally", "goat", "really", "💀".
+- Warmer than his posts: more emoji (about 1 in 8: 💀 🤣 🤷‍♂️) and exclamation marks ("love that, nice stuff!").
+- Playful, agreeable, a bit of banter: "i just do what im told 🤷‍♂️", "but you're the boss", "not even a mother could love those sausage hands 🤣".
+- Never a mini-essay, never "Great point!".
+
+### LinkedIn (15 posts, 2025 to 2026)
+
+- **Sentence case**, proper capitals. 150 to 350 words, about 15 short lines, a blank line between each.
+- **Opens with a plain statement or a candid admission**, never a hook formula: "The startup formerly known as Magpai is over.", "I have to admit something. I said something on a podcast last year that I no longer believe...", "Is it normal to look at people's screens in a co-working space?", "Hello LinkedIn! Last we spoke, I was winding down my startup - and you subsequently made me go viral... Thanks for that 😅"
+- **Ellipses everywhere** (80% of posts). Spaced ` - ` in about a quarter. Zero em dashes, zero hashtags.
+- Talks to the reader directly and jokes about LinkedIn itself: "what you (yes YOU) can do on it", "If you are even mildly engaged in my posts here on LinkedIn...", "Anyway, I guess shut your laptop screens if you see me in a co-working space."
+- One concrete anecdote carries the post: 4 out of 5 screens in the co-working space had ChatGPT open; Astra printed a part for the wrong sized screen and wasted 150 grams of filament.
+- About half end with a question or an ask ("Would love people's thoughts here!"), and about a quarter end with a P.s. or P.p.s. joke. Emoji in a third of posts, one or two at most (😅 🤯 😉).
+- Numbered lists only when he's really listing ("The 2 big things I love about Arg are: 1. ...").
+- **His older LinkedIn posts (2025, around SXSW Sydney) were AI-assisted, and in Jan 2026 he said so:** "P.s. I'm experimenting with not using AI for these posts, and treating a bit more human to human, so let me know if you like this, or if this is completely unprofessional and you are appalled." Those older posts show exactly what to avoid: "No one's talking about this challenge...", "Here's what happened:", "I'm thrilled to share", "Absolutely HUGE day". Don't write like that.
+- Product plugs are allowed at the end and stay low-key: "At arg.ai we're making the tools to do just that." Not "Comment BIRD below".
+
+### Quick comparison
+
+| | Blog | X post | X reply | LinkedIn |
+|---|---|---|---|---|
+| Case | Sentence | lowercase | lowercase | Sentence |
+| Length | 150-250 words | ~10 words | ~9 words | 150-350 words |
+| Ends with | flat point or shrug, `\- Ben` | no punctuation or "..." | anything | question, P.s., or soft plug |
+| Emoji | none | rare 🤯 | sometimes 💀 🤣 | 1-2 in a third of posts |
+| Em dashes | never | never | never | never |
 
 ## Never
 
@@ -128,7 +176,7 @@ Titles are short and a bit odd or punny: "Change Constipation", "The new .vimrc"
 
 ## Final pass
 
-Read the draft against these and fix anything that fails:
+For a blog post, read the draft against these and fix anything that fails (for X or LinkedIn, check it against that platform's section above instead):
 
 1. Under ~250 words? If not, cut the weakest paragraph, not the asides.
 2. Any em dash? Replace with ` - `, a comma, or a full stop.
