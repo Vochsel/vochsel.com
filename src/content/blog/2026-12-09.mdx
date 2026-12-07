@@ -27,15 +27,15 @@ Weirdly, this post is an example. I asked the coordinator for a post on projects
 
 This is the bit I like most.
 
-A project can have more than one git repo attached. Most of what I build isn't one repo. There's the app, the site, the shared bits, maybe a script repo that lives off to the side. Before this, every session was scoped to one of them, and I'd end up being the glue - copying context from one session into another, or explaining the same setup three times.
+A project can have more than one git repo attached. Real work rarely lives in one repo. There's the app, the site, the shared bits. When a session only sees one of them, you end up being the glue - copying context from one session into another, or explaining the same setup three times.
+
+{/* TODO(Ben): which repos do you actually pair up in one project? */}
 
 Now the project just has all of them. A thread can work across the lot, which is how the work actually is.
 
 ## The built-in orchestrator
 
-I've tried rolling my own version of this. A main agent that hands work to sub-agents and tracks what they're up to. It kinda works, and then it kinda doesn't.
-
-Having it built in is just nicer. I talk to one thing, it works out what needs a thread, and I can wander off and come back to a set of results instead of a set of tabs.
+You can wire up your own version of this, a main agent that hands work to sub-agents and tracks what they're up to. But having it built in is just nicer. I talk to one thing, it works out what needs a thread, and I can wander off and come back to a set of results instead of a set of tabs.
 
 ## Threads can talk to each other
 
@@ -49,6 +49,6 @@ If I had one wish, it'd be one more level of nesting. Threads that can have thei
 
 Although, maybe you already get that by messaging other projects. A project inside a project is basically just another project that the first one talks to. I haven't really pushed on that yet, so I'm not sure if it's a missing feature or just a pattern I haven't found.
 
-Either way, I'm using it most days now. Even if I still have to say "the new projects, not the old ones" every time I bring it up.
+Either way, I like it. Even if I still have to say "the new projects, not the old ones" every time I bring it up.
 
 \- Ben
