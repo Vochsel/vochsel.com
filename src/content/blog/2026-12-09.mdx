@@ -1,54 +1,30 @@
 ---
 title: Projects, but not those projects
 date: "2026-12-09"
-excerpt: Claude has a new thing called projects. I don't love the name, but I really like what's behind it.
+excerpt: Claude has a new feature called projects. I hate the name, but I really like what's behind it.
 visible: false
 ---
 
 # Projects, but not those projects
 
-Claude has a new thing called projects. Which is a bit confusing, because Claude already had a thing called projects.
+Claude has a new feature called projects. Not to be confused with Claude's other feature called projects.
 
-I'll get the grumble out of the way first. I don't love that they reused the name. When someone says "my Claude project" now, I genuinely don't know which one they mean.
+I hate that they reused the name. But I get it, naming is hard. Projects, sessions, repos, workspaces, threads, chats... every tool uses them to mean something slightly different, and there's never a clean answer.
 
-But I also get it. Naming is hard. Every good word is already taken. Projects, sessions, repos, workspaces, threads, chats - they all mean slightly different things in different tools, and none of them mean exactly what you want. I've named enough things in my own apps to know there's no clean answer. You pick the least bad word and move on.
+Anyway. The new projects are basically a chat with an orchestrator built in. You talk to the project, and it spins off threads to go and do the actual work. This post was written that way - I asked the project chat for it, and a thread went off and drafted it.
 
-So, fine. Projects.
+{/* TODO(Ben): a real example of a project you've run with a few threads going at once */}
 
-## What it actually is
-
-A project is a chat with a coordinator built in. You talk to it in the project chat, and when there's real work to do it spins off a thread to go and do it. Each thread is its own Claude, working on its own task, and the coordinator keeps an eye on all of them.
-
-Weirdly, this post is an example. I asked the coordinator for a post on projects, and it started a thread to write it.
-
-{/* TODO(Ben): a real example of a project you've run with a few threads going at once - what was it and what were the threads doing? */}
-
-## Multiple repos
-
-This is the bit I like most.
-
-A project can have more than one git repo attached. Real work rarely lives in one repo. There's the app, the site, the shared bits. When a session only sees one of them, you end up being the glue - copying context from one session into another, or explaining the same setup three times.
+The best bit is multiple git repos in one project. Work rarely lives in one repo, and when every session only sees one of them, you end up being the glue. Copy pasting context back and forth between sessions.
 
 {/* TODO(Ben): which repos do you actually pair up in one project? */}
 
-Now the project just has all of them. A thread can work across the lot, which is how the work actually is.
+The built-in orchestrator is great too. I talk to one thing, wander off, and come back to results instead of a pile of tabs.
 
-## The built-in orchestrator
+Inter-thread messaging is also great. If one thread needs something from another, it just asks. I'm no longer the messenger.
 
-You can wire up your own version of this, a main agent that hands work to sub-agents and tracks what they're up to. But having it built in is just nicer. I talk to one thing, it works out what needs a thread, and I can wander off and come back to a set of results instead of a set of tabs.
+If I had one wish, it would be one more level. Threads that spawn their own threads, or chat amongst themselves without going back through the coordinator. Although maybe you already get that by messaging other projects? A project talking to another project is kinda just a nested thread. I haven't pushed on that yet.
 
-## Threads can talk to each other
-
-Inter-thread messaging is great. If one thread's work depends on another's, it can just ask, rather than me playing messenger between them.
-
-It's a small feature on paper, but it's the difference between a bunch of agents running in parallel and something that feels like a team.
-
-## One more level?
-
-If I had one wish, it'd be one more level of nesting. Threads that can have their own threads, or some way for a group of threads to chat amongst themselves about a sub-problem without everything going back through the coordinator.
-
-Although, maybe you already get that by messaging other projects. A project inside a project is basically just another project that the first one talks to. I haven't really pushed on that yet, so I'm not sure if it's a missing feature or just a pattern I haven't found.
-
-Either way, I like it. Even if I still have to say "the new projects, not the old ones" every time I bring it up.
+Still hate the name though.
 
 \- Ben
