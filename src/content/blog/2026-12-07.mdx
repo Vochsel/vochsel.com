@@ -5,6 +5,8 @@ excerpt: Routers didn't really make sense to me at first. Now that image and vid
 visible: false
 ---
 
+import { RouterDiagram } from '../../components/RouterDiagram'
+
 # One key to rule them all
 
 Initially routers like [OpenRouter](https://openrouter.ai) or [Vercel's AI Gateway](https://vercel.com/ai-gateway) didn't really make sense to me.
@@ -13,13 +15,7 @@ However, with more image and video models landing behind the one key, I see a lo
 
 One account, one bill, one SDK. When I'm jamming on a side project and want it to make a thumbnail or a little video clip, I don't have to sign up for another service and paste another key into another `.env`.
 
-<img
-  className="site-media my-8 w-full"
-  src="/blog/one-key/router-diagram.svg"
-  alt="Without a router, a side project holds separate keys for Claude, fal, ElevenLabs and the rest. With one, a single key goes to the router, which reaches them all."
-  width="1200"
-  height="600"
-/>
+<RouterDiagram />
 
 --
 
