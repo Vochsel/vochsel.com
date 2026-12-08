@@ -25,7 +25,7 @@ import { Splat, Video, Figure, Row, Journey } from '../../components/Splat'
 
 Inspired by [Voxel Kai's splat humans](https://splat-human.vk.land), I slopped out some Opus 5.5 and Fable 5.2 tokens to see just how one could generate realistic splats of humans.
 
-One image of a person in. A 3D Gaussian splat you can spin around out.
+One image of a person in. A 3D Gaussian splat you can spin around out. The code's all [open source on GitHub](https://github.com/Vochsel/splat-people) if you want to try it yourself.
 
 ## Results
 
@@ -176,11 +176,11 @@ So now it's just two orbits. The full body, and one close-up of the head. Below 
 
 Is it fixed? Not really. Spin them round and you'll still find ghosting around the head: a soft halo of hair, a second edge to the jaw from some angles. The two orbits are separate generations, and they don't quite agree on the shape of the head, or how it sits on the shoulders. Lining up frame 0 gets the position right. It can't make two made-up heads the same head.
 
-(I also burnt an evening trying to skip the close-ups entirely: render the full-body splat from lots of angles, sharpen those renders with SeedVR2, and retrain on them. Renders of one splat can't disagree with each other, so in theory, no ghosts. In practice it came out softer and murkier than what it started from, every time. A copy of a copy. It's in the repo's experiments folder if you want to have a go.)
+(I also burnt an evening trying to skip the close-ups entirely: render the full-body splat from lots of angles, sharpen those renders with SeedVR2, and retrain on them. Renders of one splat can't disagree with each other, so in theory, no ghosts. In practice it came out softer and murkier than what it started from, every time. A copy of a copy. It's in the repo's [experiments folder](https://github.com/Vochsel/splat-people/tree/main/experiments/refine) if you want to have a go.)
 
 ## Two more, start to finish
 
-To check this wasn't just three lucky people, I cleaned the whole thing up into one command and ran it on two blokes it had never seen.
+To check this wasn't just three lucky people, I cleaned the whole thing up into one command ([`make.py` in the repo](https://github.com/Vochsel/splat-people/blob/main/pipeline/make.py)) and ran it on two blokes it had never seen.
 
 <Figure src="/blog/splat-people/media/6-men.jpg" alt="Two generated men in a studio: a younger man in an olive chore jacket and an older man in a rust cardigan" caption="theo and walt. GPT Image 2.6 again, this time through Vercel's AI Gateway." />
 
@@ -199,7 +199,7 @@ The head close-up really earns its keep. Here's walt from the full-body orbit al
 
 ## Try it
 
-The code's up at [github.com/Vochsel/splat-people](https://github.com/Vochsel/splat-people). One command takes a prompt (or your own photo) to a splat. The front image can come from [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) or [fal](https://fal.ai), and the heavy lifting runs on [Modal](https://modal.com). Everything that didn't make the cut is in an `experiments/` folder, along with the very long lab notes.
+The code's up at [github.com/Vochsel/splat-people](https://github.com/Vochsel/splat-people). One command takes a prompt (or your own photo) to a splat. The front image can come from [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) or [fal](https://fal.ai), and the heavy lifting runs on [Modal](https://modal.com). Everything that didn't make the cut is in the [`experiments/` folder](https://github.com/Vochsel/splat-people/tree/main/experiments), along with the [very long lab notes](https://github.com/Vochsel/splat-people/blob/main/experiments/NOTES.md).
 
 One caveat. HumanOrbit doesn't have a licence yet, and its camera step uses VGGT weights that are non-commercial. So this is a fun research toy for now, not something to build a product on.
 
