@@ -82,7 +82,7 @@ export default function BlogPost() {
       <Link to="/blog" className="text-link mb-4 inline-block">
         &larr; Back to blog
       </Link>
-      <time className="block text-gray-500 text-sm mb-6">{slug ? formatDate(slug) : ''}</time>
+      <time className="block text-gray-500 text-sm mb-6">{post?.date ? formatDate(post.date) : ''}</time>
       {Content && (
         <article className="prose prose-lg max-w-none dark:prose-invert prose-headings:scroll-mt-20 prose-pre:bg-gray-900">
           <Content components={{ p: QuoteParagraph }} />

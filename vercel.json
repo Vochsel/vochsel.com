@@ -17,7 +17,8 @@
     }
   ],
   "redirects": [
-    { "source": "/blog/3d-printing", "destination": "/3d-printing", "permanent": true }
+    { "source": "/blog/3d-printing", "destination": "/3d-printing", "permanent": true },
+    { "source": "/blog/2026-11-11", "destination": "/blog/splatting-humans", "permanent": true }
   ],
   "rewrites": [
     { "source": "/art", "destination": "/art.html" },
