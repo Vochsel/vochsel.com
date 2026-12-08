@@ -1,7 +1,7 @@
 ---
 title: Splatting humans
 date: "2026-11-11"
-excerpt: I spent a few days trying to turn one AI image of a person into a 3D splat. The trick wasn't a better trainer, it was frames that agree with each other. Code included.
+excerpt: I spent a few days trying to turn one AI image of a person into a 3D splat. The trainer was never the problem. Getting frames that agree with each other was, and I haven't fully cracked it. Code included.
 visible: true
 image: /blog/splat-people/media/og.jpg
 ---
@@ -94,7 +94,27 @@ The frames are tiny (544×736) and a bit soft. But they agree with each other, w
 
 (Scored against held-out frames. The HumanOrbit frames are lower res than the recast ones so it's not perfectly apples to apples, but nora going from ghost limbs to an actual person is hard to argue with.)
 
-Funnily enough, upscaling the orbit 2× with [SeedVR2](https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler) before training scored *worse*. The upscaler invents fresh detail per frame, which is the exact problem again.
+#### Why not just upscale it?
+
+The frames are soft, so the obvious move is to run the orbit through a video upscaler first. I tried [SeedVR2](https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler) at 2×, and frame by frame it's genuinely impressive.
+
+<Video src="/blog/splat-people/media/3-seedvr2-orbit.mp4" caption="nora's orbit. Left: straight out of HumanOrbit. Right: SeedVR2 2×." />
+
+<Figure src="/blog/splat-people/media/3-seedvr2-faces.jpg" alt="Two pairs of face crops of nora, original and upscaled, from the front and from the side; the upscaled ones are much sharper" caption="Same frames, up close. Original, then upscaled, from the front and from the side." />
+
+Then you train a splat on it.
+
+<Row>
+  <Splat src="/blog/splat-people/splats/ho-nora" label="nora · orbit" caption="Trained on the plain orbit." />
+  <Splat src="/blog/splat-people/splats/ho-nora-x2" label="nora · upscaled orbit" caption="Trained on the SeedVR2 orbit. Softer, not sharper." />
+</Row>
+
+| | PSNR ↑ | LPIPS ↓ | sharpness ↑ |
+|---|---|---|---|
+| plain orbit | **26.0** | **0.071** | **0.40** |
+| SeedVR2 2× | 23.7 | 0.110 | 0.21 |
+
+Half as sharp. The upscaler invents fresh detail in every frame: a curl here, an eyelash there, a different one next frame. Each frame on its own looks great, but they disagree with each other, and the splat can only keep what they agree on. So it averages all that made-up detail back into mush. The exact problem again, just smaller.
 
 ### 4. Anchoring the face
 
@@ -141,6 +161,8 @@ I spent a while blaming the merge for this, and then the trainer, and cleaning u
 
 So now it's just two orbits. The full body, and one close-up of the head. Below the collar the splat is the full-body one, above it the head close-up, with a short fade at the neck. Faces keep the detail, arms stay single, and it's half the GPU.
 
+Is it fixed? Not really. Spin them round and you'll still find ghosting around the head: a soft halo of hair, a second edge to the jaw from some angles. The two orbits are separate generations, and they don't quite agree on the shape of the head, or how it sits on the shoulders. Lining up frame 0 gets the position right. It can't make two made-up heads the same head.
+
 (I also burnt an evening trying to skip the close-ups entirely: render the full-body splat from lots of angles, sharpen those renders with SeedVR2, and retrain on them. Renders of one splat can't disagree with each other, so in theory, no ghosts. In practice it came out softer and murkier than what it started from, every time. A copy of a copy. It's in the repo's experiments folder if you want to have a go.)
 
 ## Two more, start to finish
@@ -168,14 +190,17 @@ The code's up at [github.com/Vochsel/splat-people](https://github.com/Vochsel/sp
 
 One caveat. HumanOrbit doesn't have a licence yet, and its camera step uses VGGT weights that are non-commercial. So this is a fun research toy for now, not something to build a product on.
 
-## Next
+## Where I got to
 
 (The splats on this page are rendered with [Spark](https://sparkjs.dev), if you're curious.)
 
-It's good, not great. Up close the clothes are softer than the photo, the backs of people are invented and a bit mottled, and there's a faint haze next to some heads. Things I'd try next:
+Honestly? I haven't been able to make the matching work. One orbit is consistent but soft. Anything that adds detail (upscaling, close-ups, re-rendering) brings in a second opinion on what the person looks like, and a splat shows you every disagreement as ghosting. I got it smaller each time. I never got rid of it.
 
-- **Close-ups that don't cut through limbs.** The head works because nothing is cut off at the neck. A torso crop wide enough to keep both arms whole might get the clothes the same treatment.
-- **A better orbit model.** Pretty much every problem here is the frames disagreeing. HumanOrbit at higher res, or something trained on more poses, would beat any amount of cleanup after the fact.
+Up close the clothes are also softer than the photo, and the backs of people are invented and a bit mottled. Things I'd try next:
+
+- **A better orbit model.** Pretty much every problem here is frames disagreeing. HumanOrbit at higher res, or something trained on more poses, would beat any amount of cleanup after the fact. I suspect this is the real answer.
+- **Generate the close-up from the orbit, not the photo.** Condition the head orbit on the full-body orbit's own frames, so it's refining one head rather than inventing a second.
+- **Close-ups that don't cut through limbs.** A torso crop wide enough to keep both arms whole might get the clothes the same treatment as the face.
 - **The edges.** HumanOrbit cuts the person out with a hard edge, which leaves a rim of grey backdrop in the hair and a teal fringe on some arms. I want to try generating on a flat colour and keeping it.
 - **Fingers.** Nobody has good fingers yet.
 
