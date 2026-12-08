@@ -6,7 +6,19 @@ visible: true
 image: /blog/splat-people/media/og.jpg
 ---
 
-import { Splat, Video, Figure, Row } from '../../components/Splat'
+import { Splat, Video, Figure, Row, Journey } from '../../components/Splat'
+
+<Journey steps={[
+  { id: 'results', title: 'Results' },
+  { id: '1-image-to-video-turntable-with-a-prompt', title: '1. Prompting an orbit', note: "people won't hold still" },
+  { id: '2-image-to-3d-to-rendered-turntable-recast-with-h3', title: '2. 3D proxy + recast', note: 'ghost limbs on poses' },
+  { id: '3-humanorbit-this-was-the-key', title: '3. HumanOrbit', note: 'consistent, but soft' },
+  { id: 'why-not-just-upscale-it', title: 'Upscaling the orbit', note: 'sharper frames, softer splat' },
+  { id: '4-anchoring-the-face', title: '4. Anchoring the face', note: 'sharp from the front only' },
+  { id: '5-close-ups-stitched-together', title: '5. Close-ups', note: 'more detail, some ghosting' },
+  { id: 'two-more-start-to-finish', title: 'Two new people', note: 'the whole pipeline' },
+  { id: 'where-i-got-to', title: 'Where I got to', note: 'not solved yet' },
+]} />
 
 # Splatting humans
 

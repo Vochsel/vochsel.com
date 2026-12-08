@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 // Gaussian splat embed for blog posts. Expects <src>.spz next to <src>.json, where the json
 // says how to stand the splat up: viewer = R (x - center), scaled so the person is ~1.7 m tall.
@@ -182,6 +183,68 @@ export function Figure({ src, alt, caption }: { src: string; alt: string; captio
       <img className="site-media w-full" src={src} alt={alt} loading="lazy" />
       {caption && <figcaption className="mt-2 text-sm text-gray-500">{caption}</figcaption>}
     </figure>
+  )
+}
+
+// A sticky outline of the post's steps, floating in the left margin on wide screens. Each step points at a
+// heading id (rehype-slug), and the one you're reading is highlighted.
+export function Journey({ steps }: { steps: { id: string; title: string; note?: string }[] }) {
+  const [active, setActive] = useState<string | null>(null)
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const onScroll = () => {
+      let current: string | null = null
+      for (const step of steps) {
+        const el = document.getElementById(step.id)
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.35) current = step.id
+      }
+      setActive(current)
+      const first = document.getElementById(steps[0].id)
+      setShow(!!first && first.getBoundingClientRect().top < window.innerHeight * 0.9)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [steps])
+  const at = steps.findIndex((s) => s.id === active)
+  return createPortal(
+    <nav
+      aria-label="The journey"
+      className={`fixed top-24 z-30 hidden w-52 transition-opacity duration-300 min-[1400px]:block ${show ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+      style={{ left: 'calc(50% - 28rem - 13rem - 1.5rem)' }}
+    >
+      <div className="mb-3 font-mono text-[11px] uppercase tracking-wider text-gray-400">The journey</div>
+      <ol className="relative border-l border-gray-200 dark:border-gray-700">
+        {steps.map((step, i) => (
+          <li key={step.id} className="relative pb-4 pl-4 last:pb-0">
+            <span
+              className={`absolute -left-[5px] top-[7px] h-[9px] w-[9px] rounded-full border-2 transition-colors ${
+                i === at ? 'border-gray-900 bg-gray-900 dark:border-white dark:bg-white'
+                  : i < at ? 'border-gray-400 bg-gray-400 dark:border-gray-500 dark:bg-gray-500'
+                  : 'border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-900'}`}
+            />
+            <a
+              href={`#${step.id}`}
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById(step.id)?.scrollIntoView({ behavior: 'smooth' })
+                history.replaceState(null, '', `#${step.id}`)
+              }}
+              className={`block text-sm leading-snug transition-colors ${
+                i === at ? 'font-medium text-gray-900 dark:text-white' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'}`}
+            >
+              {step.title}
+            </a>
+            {step.note && <div className="mt-0.5 font-mono text-[11px] text-gray-400">{step.note}</div>}
+          </li>
+        ))}
+      </ol>
+    </nav>,
+    document.body,
   )
 }
 
