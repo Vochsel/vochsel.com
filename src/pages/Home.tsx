@@ -31,8 +31,7 @@ export default function Home() {
         </header>
 
 
-        <section className="mt-14" id="writing">
-          <h2 className="mb-8 text-xs font-medium uppercase tracking-wider text-gray-400">Writing</h2>
+        <section className="mt-10" id="writing">
           {sortedPosts.length === 0 ? (
             <p className="text-gray-600">No posts yet.</p>
           ) : (
