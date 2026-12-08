@@ -33,6 +33,7 @@ interface ContentPost {
   date: string
   excerpt: string
   visible: boolean
+  image?: string
 }
 
 function readPosts(directory: string): ContentPost[] {
@@ -49,6 +50,7 @@ function readPosts(directory: string): ContentPost[] {
         date: meta.date ?? slug,
         excerpt: meta.excerpt ?? '',
         visible: meta.visible !== 'false',
+        image: meta.image,
       }
     })
 }
@@ -163,12 +165,13 @@ interface PageMeta {
   type?: 'website' | 'article'
   publishedTime?: string
   author?: string
+  image?: string
 }
 
 function setHtmlMeta(template: string, meta: PageMeta): string {
   const fullTitle = `${meta.title} | vochsel`
   const canonicalUrl = `${SITE_URL}${meta.path}`
-  const imageUrl = `${SITE_URL}/og-image.jpg`
+  const imageUrl = `${SITE_URL}${meta.image ?? '/og-image.jpg'}`
   const escapedTitle = escapeXml(fullTitle)
   const escapedDescription = escapeXml(meta.description)
   const escapedUrl = escapeXml(canonicalUrl)
@@ -306,6 +309,7 @@ function pageMetaPlugin(): Plugin {
               type: 'article',
               publishedTime: post.date,
               author: directory === 'claude-blog' ? 'Claude' : 'Ben Skinner',
+              image: post.image,
             }),
           )
         }
