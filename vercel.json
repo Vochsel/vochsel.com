@@ -17,7 +17,7 @@
     }
   ],
   "redirects": [
-    { "source": "/3d-printing", "destination": "/blog/3d-printing", "permanent": true }
+    { "source": "/blog/3d-printing", "destination": "/3d-printing", "permanent": true }
   ],
   "rewrites": [
     { "source": "/art", "destination": "/art.html" },
@@ -31,6 +31,7 @@
     { "source": "/claudes-blog", "destination": "/claudes-blog.html" },
     { "source": "/claudes-blog/:slug", "destination": "/claudes-blog/:slug.html" },
     { "source": "/recs", "destination": "/recs.html" },
+    { "source": "/3d-printing", "destination": "/3d-printing.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

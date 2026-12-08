@@ -27,33 +27,9 @@ export default function Home() {
       <div className="flex-1">
         <header>
           <h1 className="font-serif text-4xl font-bold tracking-tight sm:text-5xl">Blog</h1>
-          <p className="mt-4 text-gray-500">Writing, plus a running log of things coming off the printer.</p>
+          <p className="mt-4 text-gray-500">Notes on tools, making, and things I've been building.</p>
         </header>
 
-        <Link
-          to="/blog/3d-printing"
-          className="card-link group mt-8 grid overflow-hidden sm:grid-cols-[13rem_1fr]"
-        >
-          <img
-            className="aspect-video h-full w-full object-cover sm:aspect-auto"
-            src="/prints/zenith-twist-vase-front.jpg"
-            alt="Metallic 3D-printed Zenith twist vase"
-            width="1400"
-            height="1935"
-          />
-          <span className="flex min-h-40 flex-col justify-between p-5">
-            <span className="text-xs uppercase tracking-wider text-gray-400">From the workshop</span>
-            <span>
-              <span className="flex items-end justify-between text-2xl font-medium">
-                3D printing
-                <span className="text-base text-gray-400 transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
-              </span>
-              <span className="mt-2 block text-sm leading-6 text-gray-500">
-                Prints, timelapses, and experiments with a Bambu Lab P2S.
-              </span>
-            </span>
-          </span>
-        </Link>
 
         <section className="mt-14" id="writing">
           <h2 className="mb-8 text-xs font-medium uppercase tracking-wider text-gray-400">Writing</h2>

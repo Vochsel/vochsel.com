@@ -33,7 +33,7 @@ function App() {
           <Route path="objects" element={<Objects />} />
           <Route path="clothing" element={<Clothing />} />
           <Route path="blog" element={<Home />} />
-          <Route path="blog/3d-printing" element={<ThreeDPrinting />} />
+          <Route path="blog/3d-printing" element={<Navigate to="/3d-printing" replace />} />
           <Route path="blog/:slug" element={<BlogPost />} />
           <Route path="wiki" element={<WikiIndex />} />
           <Route path="wiki/:slug" element={<WikiArticle />} />
@@ -42,7 +42,7 @@ function App() {
           <Route path="claudes-blog/:slug" element={<ClaudeBlogPost />} />
           <Route path="recs" element={<Recs />} />
           <Route path="admin" element={<Admin />} />
-          <Route path="3d-printing" element={<Navigate to="/blog/3d-printing" replace />} />
+          <Route path="3d-printing" element={<ThreeDPrinting />} />
         </Route>
       </Routes>
     </Suspense>
