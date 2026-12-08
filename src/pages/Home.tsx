@@ -62,15 +62,30 @@ export default function Home() {
           ) : (
             <div className="space-y-8">
               {sortedPosts.map(post => (
-                <article key={post.slug} className="border-b pb-8">
-                  <Link to={`/blog/${post.slug}`}>
-                    <h3 className="mb-2 text-2xl font-semibold hover:text-gray-600">{post.title}</h3>
-                  </Link>
-                  <time className="text-sm text-gray-500">{formatDate(post.date)}</time>
-                  {post.excerpt && <p className="mt-2 text-gray-600">{post.excerpt}</p>}
-                  <Link to={`/blog/${post.slug}`} className="text-link mt-2 inline-block">
-                    Read more &rarr;
-                  </Link>
+                <article
+                  key={post.slug}
+                  className={`border-b pb-8 ${post.thumbnail ? 'sm:grid sm:grid-cols-[13rem_1fr] sm:items-start sm:gap-6' : ''}`}
+                >
+                  {post.thumbnail && (
+                    <Link to={`/blog/${post.slug}`} className="mb-4 block overflow-hidden rounded-sm sm:mb-0 sm:mt-1" tabIndex={-1} aria-hidden="true">
+                      <img
+                        src={post.thumbnail}
+                        alt=""
+                        loading="lazy"
+                        className="aspect-[16/10] w-full bg-gray-100 object-cover transition duration-300 hover:scale-[1.02]"
+                      />
+                    </Link>
+                  )}
+                  <div>
+                    <Link to={`/blog/${post.slug}`}>
+                      <h3 className="mb-2 text-2xl font-semibold hover:text-gray-600">{post.title}</h3>
+                    </Link>
+                    <time className="text-sm text-gray-500">{formatDate(post.date)}</time>
+                    {post.excerpt && <p className="mt-2 text-gray-600">{post.excerpt}</p>}
+                    <Link to={`/blog/${post.slug}`} className="text-link mt-2 inline-block">
+                      Read more &rarr;
+                    </Link>
+                  </div>
                 </article>
               ))}
             </div>
