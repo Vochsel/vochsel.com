@@ -189,18 +189,24 @@ export function Figure({ src, alt, caption }: { src: string; alt: string; captio
 // A sticky outline of the post's steps, floating in the left margin on wide screens. Each step points at a
 // heading id (rehype-slug), and the one you're reading is highlighted.
 export function Journey({ steps }: { steps: { id: string; title: string; note?: string }[] }) {
-  const [active, setActive] = useState<string | null>(null)
+  // progress is a fractional step index: 3.4 means 40% of the way through step 3 towards step 4
+  const [progress, setProgress] = useState(-1)
   const [show, setShow] = useState(false)
+  const [fill, setFill] = useState(0)
+  const list = useRef<HTMLOListElement>(null)
+
   useEffect(() => {
     const onScroll = () => {
-      let current: string | null = null
-      for (const step of steps) {
-        const el = document.getElementById(step.id)
-        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.35) current = step.id
+      const line = window.innerHeight * 0.35 // the reading line
+      const tops = steps.map((step) => document.getElementById(step.id)?.getBoundingClientRect().top ?? Infinity)
+      const article = document.querySelector('article')?.getBoundingClientRect()
+      tops.push(article ? article.bottom - window.innerHeight * 0.65 : Infinity) // the end of the post
+      let p = -1
+      for (let i = 0; i < steps.length; i++) {
+        if (tops[i] <= line) p = i + Math.min(1, Math.max(0, (line - tops[i]) / Math.max(1, tops[i + 1] - tops[i])))
       }
-      setActive(current)
-      const first = document.getElementById(steps[0].id)
-      setShow(!!first && first.getBoundingClientRect().top < window.innerHeight * 0.9)
+      setProgress(p)
+      setShow(tops[0] < window.innerHeight * 0.9)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -210,7 +216,17 @@ export function Journey({ steps }: { steps: { id: string; title: string; note?: 
       window.removeEventListener('resize', onScroll)
     }
   }, [steps])
-  const at = steps.findIndex((s) => s.id === active)
+
+  // turn the fractional index into a height down the line, dot to dot
+  useEffect(() => {
+    const items = list.current ? [...list.current.querySelectorAll<HTMLElement>(':scope > li')] : []
+    if (!items.length || progress < 0) return setFill(0)
+    const dot = (i: number) => (i < items.length ? items[i].offsetTop + 11 : list.current!.offsetHeight)
+    const i = Math.floor(progress)
+    setFill(dot(i) + (progress - i) * (dot(i + 1) - dot(i)))
+  }, [progress, show])
+
+  const at = Math.floor(progress)
   return createPortal(
     <nav
       aria-label="The journey"
@@ -218,13 +234,18 @@ export function Journey({ steps }: { steps: { id: string; title: string; note?: 
       style={{ left: 'calc(50% - 28rem - 13rem - 1.5rem)' }}
     >
       <div className="mb-3 font-mono text-[11px] uppercase tracking-wider text-gray-400">The journey</div>
-      <ol className="relative border-l border-gray-200 dark:border-gray-700">
+      <ol ref={list} className="relative border-l border-gray-200 dark:border-gray-700">
+        <span
+          aria-hidden
+          className="absolute -left-px top-0 w-[2px] -translate-x-[0.5px] bg-gray-900 dark:bg-white"
+          style={{ height: fill }}
+        />
         {steps.map((step, i) => (
           <li key={step.id} className="relative pb-4 pl-4 last:pb-0">
             <span
               className={`absolute -left-[5px] top-[7px] h-[9px] w-[9px] rounded-full border-2 transition-colors ${
                 i === at ? 'border-gray-900 bg-gray-900 dark:border-white dark:bg-white'
-                  : i < at ? 'border-gray-400 bg-gray-400 dark:border-gray-500 dark:bg-gray-500'
+                  : i < at ? 'border-gray-900 bg-white dark:border-white dark:bg-gray-900'
                   : 'border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-900'}`}
             />
             <a
