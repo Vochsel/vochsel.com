@@ -26,12 +26,15 @@ export function Splat({
   caption,
   aspect = '4 / 5',
   poster = `${src}.webp`,
+  face: hasFace = true,
 }: {
   src: string
   label?: string
   caption?: ReactNode
   aspect?: string
   poster?: string | null
+  /** people get a face/body toggle; objects don't */
+  face?: boolean
 }) {
   const stage = useRef<HTMLDivElement>(null)
   const api = useRef<Mounted | null>(null)
@@ -136,7 +139,7 @@ export function Splat({
         )}
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between font-mono text-xs text-gray-300">
           <span>{label}</span>
-          {state === 'ready' && (
+          {state === 'ready' && hasFace && (
             <button
               type="button"
               onClick={toggleFace}

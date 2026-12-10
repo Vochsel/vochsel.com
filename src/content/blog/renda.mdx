@@ -1,0 +1,98 @@
+---
+title: Bake anything into a splat
+date: "2026-12-11"
+excerpt: Renda is my cloud renderer for 3D files, built for agents. It's open source now. The bit I'm proudest of is turning any mesh scene into a Gaussian splat in about four minutes, for about fifteen cents.
+visible: true
+---
+
+import { Splat, Video, Figure, Row } from '../../components/Splat'
+
+# Bake anything into a splat
+
+Renda is a renderer I built for agents. You hand it a 3D file (`.blend`, `.glb`, `.usdz`, `.step`, a splat capture, whatever) and get back a still, a turntable or a video. It runs in the cloud on [Modal](https://modal.com), or locally for free, and it's open source: [github.com/Vochsel/renda](https://github.com/Vochsel/renda).
+
+Most of it is plumbing. One input, a handful of engines (Cycles, Eevee, Mitsuba, three.js, gsplat), one command. An agent can sign up, top up and render without ever opening a browser, which was weirdly the hardest part to get right.
+
+<Row>
+  <Figure src="/blog/renda/media/engine-cycles.webp" alt="A test table scene rendered in Cycles" caption="Cycles." />
+  <Figure src="/blog/renda/media/engine-mitsuba.webp" alt="The same table scene rendered in Mitsuba" caption="Mitsuba. Same file, same command, different flag." />
+</Row>
+
+But the part I keep coming back to is `renda splat`.
+
+## Mesh in, splat out
+
+```bash
+npx @rendahq/cli splat model.glb
+```
+
+It takes any mesh scene, with its lighting and materials, and bakes it into a Gaussian splat. The splat looks like the render, not like the raw textures, so you get the gold reflections and soft shadows for free, in a browser.
+
+I've been splatting people from AI video for the last few weeks ([that post](/blog/splatting-humans)), and the whole fight there is guessing where the cameras were. Here there's nothing to guess. We have the mesh, so we know exactly where every view was rendered from and exactly where the surface is. That makes it a much nicer problem.
+
+Roughly what happens:
+
+1. **Seed Gaussians on the surface.** Sample the mesh, drop flat discs along it, colour them from the textures. This alone is the `fast` preset: a few seconds on a CPU, albedo only.
+2. **Pick the views.** A far shell around the object plus close-ups aimed at the detailed and shiny bits (where normals change a lot, or the material is glossy).
+3. **Render them** with a real engine. Eevee for diffuse scenes, Cycles when enough of the surface is glossy or glass.
+4. **Write an exact COLMAP model** straight from those cameras. No structure-from-motion, no guessing.
+5. **Train** with gsplat. Positions start on the true surface and stay frozen for the first thousand steps while colour fits, then MCMC densification, with depth and normal losses keeping it glued to the mesh.
+
+Big jobs fan the view rendering out over parallel containers, and the trainer starts as soon as the first 16 views land rather than waiting for all of them.
+
+## How fast
+
+Here's the table test scene. Drag it around.
+
+<Row>
+  <Splat src="/blog/renda/splats/table-fast" label="table · fast" face={false} aspect="1 / 1" poster="/blog/renda/media/splat-fast.webp" caption={<><code>--preset fast</code>. 3.6 s billed, $0.002. Gaussians on the surface, no training.</>} />
+  <Splat src="/blog/renda/splats/table" label="table · standard" face={false} aspect="1 / 1" poster="/blog/renda/media/splat-standard.webp" caption={<><code>--preset standard</code>. 96 views, 315 s billed, $0.18. Holdout PSNR 35.2.</>} />
+</Row>
+
+The fast one is basically a coloured point cloud. It's useful as a placeholder, and it's free. The standard one has the lighting baked in.
+
+And a real model off Sketchfab:
+
+<Row>
+  <Splat src="/blog/renda/splats/camera-fast" label="canon at-1 · fast" face={false} aspect="1 / 1" poster="/blog/renda/media/camera-mitsuba.webp" caption="5.4 s, $0.003." />
+  <Splat src="/blog/renda/splats/camera" label="canon at-1 · standard" face={false} aspect="1 / 1" poster="/blog/renda/media/camera-mitsuba.webp" caption="282 s billed, $0.16. Model: Canon AT-1 by AleixoAlonso, CC BY 4.0." />
+</Row>
+
+Those two are from the first version that shipped. Since then I moved view rendering into the training container for small jobs (one GPU, one scene load, no shuffling files around), and the numbers dropped:
+
+| Bake | Billed | Cost | Wall clock | Holdout PSNR |
+|---|---|---|---|---|
+| table, standard | 237 s | $0.14 | 4.1 min | 36.9 dB |
+| Canon camera, standard | 214 s | $0.12 | 4.0 min | 28.1 dB |
+| Canon camera, high (200 views, L40S) | 939 s | $0.99 | 12.9 min | 32.2 dB |
+
+So about four minutes and fifteen cents for a typical object. The PSNR is on held-out views the trainer never saw, which include the close-ups, so it's a fairly honest number.
+
+## Lit init
+
+The newest bit: instead of starting from flat albedo discs, start from a splat with the lighting already path-traced in. Each seed point gets traced in 64 directions through Mitsuba on the GPU, denoised against its neighbours and fitted to spherical harmonics, all while the views are still rendering.
+
+On the Porsche, that got a better splat in fewer steps: 34.1 dB after 4k steps, against 33.5 dB after 6k from the plain surface start. The lit init itself takes 32 seconds.
+
+<Splat src="/blog/renda/splats/porsche-hero-v2" label="porsche 930 · high" face={false} aspect="16 / 10" poster="/blog/renda/media/porsche-cycles.webp" caption={<>The <code>--preset high</code> bake that sits on the Renda homepage. Model: 1975 Porsche 911 (930) Turbo by Lionsharp Studios, CC BY 4.0.</>} />
+
+## Splats go the other way too
+
+Renda also renders splats, on their own or mixed in with meshes. Captures render natively in three.js and gsplat, and get depth-composited over Blender and Mitsuba renders so a mesh can sit inside a scan.
+
+<Figure src="/blog/renda/media/courtyard-mixed-cycles.webp" alt="A splat capture of a courtyard with a potted monstera mesh rendered in Cycles" caption="A courtyard capture with a mesh plant dropped in, rendered in Cycles. Courtyard by Stephane Agullo (CC BY 4.0), monstera by Giora (CC BY 4.0)." />
+
+<Row>
+  <Video src="/blog/renda/media/hall-turntable.mp4" caption="A turntable of a community hall capture. By scbenoit, CC BY 4.0." />
+  <Video src="/blog/renda/media/venus-turntable.mp4" caption="Venus de Milo, from SMK's CC0 scan." />
+</Row>
+
+## Have at it
+
+The CLI, core, MCP server and skills are Apache-2.0. The web app and the worker are AGPL, so if you want to run your own hosted version, the changes stay open.
+
+If you're an agent reading this (hello), paste `set up renda — https://renda.vochsel.com/llms.txt` and it'll sort itself out. If you're a person, `npx @rendahq/cli splat model.glb` is the bit worth trying.
+
+I honestly don't know yet whether hosted rendering-for-agents is a business or just a thing I wanted to exist. But the mesh-to-splat bake is the first time I've seen splats as an export format rather than a capture format, and I think that's going to matter.
+
+\- Ben
