@@ -154,7 +154,16 @@ export function Splat({
           </div>
         )}
       </div>
-      {caption && <figcaption className="mt-2 text-sm text-gray-500">{caption}</figcaption>}
+      <figcaption className="mt-2 flex items-baseline justify-between gap-4 text-sm text-gray-500">
+        <span>{caption}</span>
+        <a
+          href={`${src}.spz`}
+          download={`${src.split('/').pop()}.spz`}
+          className="shrink-0 font-mono text-xs text-gray-400 underline-offset-2 transition-colors hover:text-gray-700 hover:underline"
+        >
+          ↓ .spz{size && ` · ${size}`}
+        </a>
+      </figcaption>
     </figure>
   )
 }
