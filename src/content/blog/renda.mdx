@@ -1,7 +1,7 @@
 ---
 title: Bake anything into a splat
 date: "2026-12-11"
-excerpt: Renda is my cloud renderer for 3D files, built for agents. It's open source now. The bit I'm proudest of is turning any mesh scene into a Gaussian splat in about four minutes, for about fifteen cents.
+excerpt: Renda is my open-source renderer for 3D files, built for agents. You run it yourself. The bit I'm proudest of turns any mesh scene into a Gaussian splat in about four minutes on one GPU, for a few cents.
 visible: false
 ---
 
@@ -9,24 +9,27 @@ import { Splat, Video, Figure, Row } from '../../components/Splat'
 
 # Bake anything into a splat
 
-Renda is a renderer I built for agents. You hand it a 3D file (`.blend`, `.glb`, `.usdz`, `.step`, a splat capture, whatever) and get back a still, a turntable or a video. It runs in the cloud on [Modal](https://modal.com), or locally for free, and it's open source: [github.com/Vochsel/renda](https://github.com/Vochsel/renda).
+Renda is a renderer I built for agents. You hand it a 3D file (`.blend`, `.glb`, `.usdz`, `.step`, a splat capture, whatever) and get back a still, a turntable, a video, or the whole scene baked into a Gaussian splat. It's open source and you run it yourself, on your laptop or on GPUs in your own Modal account:
 
-Most of it is plumbing. One input, a handful of engines (Cycles, Eevee, Mitsuba, three.js, gsplat), one command. An agent can sign up, top up and render without ever opening a browser, which was weirdly the hardest part to get right.
+**[github.com/Vochsel/renda](https://github.com/Vochsel/renda)**
 
-<Row>
-  <Figure src="/blog/renda/media/engine-cycles.webp" alt="A test table scene rendered in Cycles" caption="Cycles." />
-  <Figure src="/blog/renda/media/engine-mitsuba.webp" alt="The same table scene rendered in Mitsuba" caption="Mitsuba. Same file, same command, different flag." />
-</Row>
+Most of it is plumbing. One input, a handful of engines (Cycles, Eevee, Mitsuba, three.js, gsplat), one command, JSON out. An agent can drive the whole thing headlessly, which was the point.
 
 But the part I keep coming back to is `renda splat`.
 
-## Mesh in, splat out
+## Try it
 
 ```bash
-npx @rendahq/cli splat model.glb
+git clone https://github.com/Vochsel/renda.git && uv tool install -e ./renda/core
+renda splat model.glb --preset fast   # seconds, on your CPU
+renda splat model.glb --modal         # the real bake, on a GPU in your Modal account
 ```
 
-It takes any mesh scene, with its lighting and materials, and bakes it into a Gaussian splat. The splat looks like the render, not like the raw textures, so you get the gold reflections and soft shadows for free, in a browser.
+You need [uv](https://docs.astral.sh/uv/), and for `--modal` a [Modal](https://modal.com) account (`uv run --project renda/worker modal setup` once). The first `--modal` run builds the GPU image, which takes a while. After that it's minutes. Or paste `set up renda — https://github.com/Vochsel/renda/blob/main/llms.txt` into your agent and let it sort itself out.
+
+## Mesh in, splat out
+
+It takes any mesh scene, with its lighting and materials, and bakes it into a Gaussian splat. The splat looks like the render, not like the raw textures, so you keep the reflections and soft shadows, in a browser.
 
 I've been splatting people from AI video for the last few weeks ([that post](/blog/splatting-humans)), and the whole fight there is guessing where the cameras were. Here there's nothing to guess. We have the mesh, so we know exactly where every view was rendered from and exactly where the surface is. That makes it a much nicer problem.
 
@@ -38,43 +41,44 @@ Roughly what happens:
 4. **Write an exact COLMAP model** straight from those cameras. No structure-from-motion, no guessing.
 5. **Train** with gsplat. Positions start on the true surface and stay frozen for the first thousand steps while colour fits, then MCMC densification, with depth and normal losses keeping it glued to the mesh.
 
-Big jobs fan the view rendering out over parallel containers, and the trainer starts as soon as the first 16 views land rather than waiting for all of them.
+## Some bakes
 
-## How fast
+All of these were baked this week, straight from a fresh clone, with `renda splat <model> --modal` on an L4 in my own Modal account. The models are from the [Khronos glTF sample assets](https://github.com/KhronosGroup/glTF-Sample-Assets). Drag them around.
 
-Here's the table test scene. Drag it around.
-
-<Row>
-  <Splat src="/blog/renda/splats/table-fast" label="table · fast" face={false} aspect="1 / 1" poster="/blog/renda/media/splat-fast.webp" caption={<><code>--preset fast</code>. 3.6 s billed, $0.002. Gaussians on the surface, no training.</>} />
-  <Splat src="/blog/renda/splats/table" label="table · standard" face={false} aspect="1 / 1" poster="/blog/renda/media/splat-standard.webp" caption={<><code>--preset standard</code>. 96 views, 315 s billed, $0.18. Holdout PSNR 35.2.</>} />
-</Row>
-
-The fast one is basically a coloured point cloud. It's useful as a placeholder, and it's free. The standard one has the lighting baked in.
-
-And a real model off Sketchfab:
+Here's the flight helmet as a Cycles render of the mesh, next to the splat of it:
 
 <Row>
-  <Splat src="/blog/renda/splats/camera-fast" label="canon at-1 · fast" face={false} aspect="1 / 1" poster="/blog/renda/media/camera-mitsuba.webp" caption="5.4 s, $0.003." />
-  <Splat src="/blog/renda/splats/camera" label="canon at-1 · standard" face={false} aspect="1 / 1" poster="/blog/renda/media/camera-mitsuba.webp" caption="282 s billed, $0.16. Model: Canon AT-1 by AleixoAlonso, CC BY 4.0." />
+  <Figure src="/blog/renda/media/flighthelmet-cycles.webp" alt="A Cycles render of a WWII flight helmet with goggles and an oxygen mask on a wooden stand" caption="The mesh, rendered by Renda in Cycles (8 s on my M1 Pro)." />
+  <Splat src="/blog/renda/splats/flighthelmet" label="flight helmet · standard" face={false} aspect="4 / 5" caption={<>The splat. 96 Cycles views, 392k Gaussians, 284 s on an L4 (~$0.06), holdout PSNR 32.0 dB. <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/FlightHelmet">FlightHelmet</a> by Gary Hsu, CC0.</>} />
 </Row>
 
-Those two are from the first version that shipped. Since then I moved view rendering into the training container for small jobs (one GPU, one scene load, no shuffling files around), and the numbers dropped:
+And the `fast` preset of the same helmet, which skips rendering and training entirely:
 
-| Bake | Billed | Cost | Wall clock | Holdout PSNR |
+<Splat src="/blog/renda/splats/flighthelmet-fast" label="flight helmet · fast" face={false} aspect="16 / 10" caption={<><code>--preset fast</code> on my laptop's CPU: 7 s, 300k Gaussians, texture colours only. Fine as a placeholder.</>} />
+
+<Row>
+  <Splat src="/blog/renda/splats/sheenchair" label="sheen chair" face={false} aspect="1 / 1" caption={<>231 s on an L4 (~$0.05), holdout PSNR 38.1 dB. <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair">SheenChair</a> by Eric Chadwick, CC0.</>} />
+  <Splat src="/blog/renda/splats/toycar" label="toy car" face={false} aspect="1 / 1" caption={<>Clearcoat paint, glass and a sheen cloth. 245 s (~$0.05), 32.0 dB. <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar">ToyCar</a> by Guido Odendahl and Eric Chadwick, CC0.</>} />
+</Row>
+
+<Splat src="/blog/renda/splats/chess" label="a beautiful game" face={false} aspect="16 / 10" caption={<>Glass chess pieces (transmission and volume), the hardest one here. 357 s (~$0.07), 30.0 dB. <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame">ABeautifulGame</a> by the MaterialX Project and Ed Mackey, CC BY 4.0.</>} />
+
+| Model | `fast` (M1 Pro CPU) | `standard` (L4) | ≈ GPU cost | Holdout PSNR |
 |---|---|---|---|---|
-| table, standard | 237 s | $0.14 | 4.1 min | 36.9 dB |
-| Canon camera, standard | 214 s | $0.12 | 4.0 min | 28.1 dB |
-| Canon camera, high (200 views, L40S) | 939 s | $0.99 | 12.9 min | 32.2 dB |
+| SheenChair | 1.5 s | 231 s | $0.05 | 38.1 dB |
+| ToyCar | 1.6 s | 245 s | $0.05 | 32.0 dB |
+| FlightHelmet | 7.1 s | 284 s | $0.06 | 32.0 dB |
+| ABeautifulGame | 15.0 s | 357 s | $0.07 | 30.0 dB |
 
-So about four minutes and fifteen cents for a typical object. The PSNR is on held-out views the trainer never saw, which include the close-ups, so it's a fairly honest number.
+The standard times are the whole remote call: container start, rendering 96 views, 6,000 training steps and export. Training is about 155 s of each, the rest is mostly rendering views. Cost is GPU-seconds at Modal's list price for an L4, so it's approximate. The PSNR is on held-out views the trainer never saw, which include close-ups, so it's a fairly honest number.
+
+The first run is slower, because it has to build the image (Blender, Mitsuba, CUDA, and gsplat compiled from source). After that it's cached.
 
 ## Lit init
 
-The newest bit: instead of starting from flat albedo discs, start from a splat with the lighting already path-traced in. Each seed point gets traced in 64 directions through Mitsuba on the GPU, denoised against its neighbours and fitted to spherical harmonics, all while the views are still rendering.
+The newest bit: instead of starting from flat albedo discs, start from a splat with the lighting already path-traced in. Each seed point gets traced in 64 directions through Mitsuba on the GPU, denoised against its neighbours and fitted to spherical harmonics, all while the views are still rendering. On the Porsche, that got a better splat in fewer steps: 34.1 dB after 4k steps, against 33.5 dB after 6k from the plain surface start.
 
-On the Porsche, that got a better splat in fewer steps: 34.1 dB after 4k steps, against 33.5 dB after 6k from the plain surface start. The lit init itself takes 32 seconds.
-
-<Splat src="/blog/renda/splats/porsche-hero-v2" label="porsche 930 · high" face={false} aspect="16 / 10" poster="/blog/renda/media/porsche-cycles.webp" caption={<>The <code>--preset high</code> bake that sits on the Renda homepage. Model: 1975 Porsche 911 (930) Turbo by Lionsharp Studios, CC BY 4.0.</>} />
+<Splat src="/blog/renda/splats/porsche-hero-v2" label="porsche 930 · high" face={false} aspect="16 / 10" poster="/blog/renda/media/porsche-cycles.webp" caption={<>A <code>--preset high</code> bake. Model: 1975 Porsche 911 (930) Turbo by Lionsharp Studios, CC BY 4.0.</>} />
 
 ## Splats go the other way too
 
@@ -89,10 +93,8 @@ Renda also renders splats, on their own or mixed in with meshes. Captures render
 
 ## Have at it
 
-The CLI, core, MCP server and skills are Apache-2.0. The web app and the worker are AGPL, so if you want to run your own hosted version, the changes stay open.
+The CLI, core, package format and skills are Apache-2.0. The `web/` app and the Modal worker are AGPL.
 
-If you're an agent reading this (hello), paste `set up renda — https://renda.vochsel.com/llms.txt` and it'll sort itself out. If you're a person, `npx @rendahq/cli splat model.glb` is the bit worth trying.
-
-I honestly don't know yet whether hosted rendering-for-agents is a business or just a thing I wanted to exist. But the mesh-to-splat bake is the first time I've seen splats as an export format rather than a capture format, and I think that's going to matter.
+I did build a hosted version of this, with accounts and credit and all that. For now I'd rather people just run it. The mesh-to-splat bake is the first time I've seen splats as an export format rather than a capture format, and I think that's going to matter more than whether I host it.
 
 \- Ben
