@@ -66,6 +66,37 @@ export default function Splats() {
     return () => window.removeEventListener('keydown', onKey)
   }, [current, navigate])
 
+  // The files are on another origin (R2), where <a download> just opens the file: fetch it and save the blob.
+  const [saving, setSaving] = useState<number | null>(null)
+  const download = async () => {
+    setSaving(0)
+    try {
+      const res = await fetch(`${src}.spz`)
+      const total = Number(res.headers.get('content-length')) || 0
+      const reader = res.body!.getReader()
+      const parts: Uint8Array[] = []
+      let got = 0
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        parts.push(value)
+        got += value.length
+        if (total) setSaving(Math.round((got / total) * 100))
+      }
+      const url = URL.createObjectURL(new Blob(parts as BlobPart[], { type: 'application/octet-stream' }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${current.name}.spz`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    } catch (err) {
+      console.error(err)
+      window.open(`${src}.spz`) // fall back to opening the file
+    } finally {
+      setSaving(null)
+    }
+  }
+
   const toggleFace = () => {
     api.current?.frame(!face)
     setFace(!face)
@@ -153,13 +184,14 @@ export default function Splats() {
             <div className="text-3xl font-semibold tracking-tight text-white md:text-4xl">{current.name}</div>
             <div className="mt-1 text-sm text-gray-400">{current.note}</div>
           </div>
-          <a
-            href={`${src}.spz`}
-            download={`${current.id}.spz`}
-            className="pointer-events-auto shrink-0 font-mono text-xs text-gray-400 underline-offset-2 transition-colors hover:text-gray-200 hover:underline"
+          <button
+            type="button"
+            onClick={download}
+            disabled={saving !== null}
+            className="pointer-events-auto shrink-0 rounded-full border border-white/30 bg-white/10 px-4 py-2 font-mono text-xs text-white transition-colors hover:bg-white/20 disabled:cursor-wait"
           >
-            ↓ .spz{size && ` · ${size}`}
-          </a>
+            {saving === null ? `↓ download .spz${size ? ` · ${size}` : ''}` : `downloading… ${saving}%`}
+          </button>
         </div>
       </main>
     </div>
