@@ -110,6 +110,7 @@ function generateSitemap(): string {
     '/clothing',
     '/blog',
     '/3d-printing',
+    '/splats',
     '/wiki',
     '/claudes-blog',
     '/recs',
@@ -256,6 +257,13 @@ const staticPages: Array<PageMeta & { output: string }> = [
     path: '/3d-printing',
     title: '3D Printing Experiments by Ben Skinner',
     description: '3D printing experiments, timelapses, and workshop notes from Ben Skinner, made with a Bambu Lab P2S.',
+  },
+  {
+    output: 'splats.html',
+    path: '/splats',
+    title: 'Splat people: a gallery of 3D Gaussian splats by Ben Skinner',
+    description: 'One AI image in, a 3D Gaussian splat out. A gallery of the best ones: people, a hug, a toon, a yeti and a jelly. Spin them in your browser.',
+    image: '/blog/splat-people/media/splats-og.jpg',
   },
   {
     output: 'wiki.html',

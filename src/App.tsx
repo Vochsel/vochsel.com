@@ -18,6 +18,7 @@ const Objects = lazy(() => import('./pages/Objects'))
 const Clothing = lazy(() => import('./pages/Clothing'))
 const Admin = lazy(() => import('./pages/Admin'))
 const HomeMockups = lazy(() => import('./pages/HomeMockups'))
+const Splats = lazy(() => import('./pages/Splats'))
 
 function App() {
   useScrollToTop()
@@ -27,6 +28,8 @@ function App() {
       <Routes>
         <Route path="/mockups/:concept" element={<HomeMockups />} />
         <Route path="/" element={<Landing />} />
+        <Route path="/splats" element={<Splats />} />
+        <Route path="/splats/:id" element={<Splats />} />
         <Route element={<Layout />}>
           <Route path="art" element={<Art />} />
           <Route path="music" element={<Music />} />

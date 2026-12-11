@@ -33,6 +33,8 @@
     { "source": "/claudes-blog/:slug", "destination": "/claudes-blog/:slug.html" },
     { "source": "/recs", "destination": "/recs.html" },
     { "source": "/3d-printing", "destination": "/3d-printing.html" },
+    { "source": "/splats", "destination": "/splats.html" },
+    { "source": "/splats/:id", "destination": "/splats.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

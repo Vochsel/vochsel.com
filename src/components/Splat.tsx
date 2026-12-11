@@ -10,7 +10,7 @@ import { createPortal } from 'react-dom'
 // still of the splat from the camera it starts at, so loading doesn't jump.
 
 type SplatMeta = { center: [number, number, number]; rotation: number[][]; height: number; splats: number }
-type Mounted = {
+export type Mounted = {
   splats: number
   frame: (face: boolean) => void
   zoom: (factor: number) => void
@@ -282,7 +282,7 @@ export function Row({ children }: { children: ReactNode }) {
   return <div className="not-prose my-8 grid gap-4 sm:grid-cols-2 [&>figure]:my-0">{children}</div>
 }
 
-async function mount(el: HTMLDivElement, src: string, alive: () => boolean): Promise<Mounted> {
+export async function mount(el: HTMLDivElement, src: string, alive: () => boolean): Promise<Mounted> {
   const [THREE, { OrbitControls }, { SparkRenderer, SplatMesh }] = await Promise.all([
     import('three'),
     import('three/examples/jsm/controls/OrbitControls.js'),
