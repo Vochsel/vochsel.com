@@ -6,6 +6,8 @@ export const SPLAT_BASE = 'https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/s
 export type GallerySplat = { id: string; name: string; note: string }
 
 export const gallerySplats: GallerySplat[] = [
+  { id: 'mohawk', name: 'mohawk', note: 'One portrait. Try following a tuft of fur around the collar.' },
+  { id: 'curls', name: 'curls', note: 'Watch the light in her eyes as you turn the camera.' },
   { id: 'hug', name: 'hug', note: 'Two people, one photo.' },
   { id: 'toon', name: 'toon', note: 'Stylized works too. Knit cardigan and all.' },
   { id: 'yeti', name: 'yeti', note: 'Fur, more or less.' },

@@ -7,6 +7,7 @@ image: /blog/splat-people/media/og.jpg
 thumbnail: /blog/splat-people/media/thumb.jpg
 ---
 
+import { SPLAT_BASE } from '../../data/splats'
 import { Splat, Video, Figure, Row, Journey } from '../../components/Splat'
 
 <Journey steps={[
@@ -18,6 +19,7 @@ import { Splat, Video, Figure, Row, Journey } from '../../components/Splat'
   { id: '4-anchoring-the-face', title: '4. Anchoring the face', note: 'sharp from the front only' },
   { id: '5-close-ups-stitched-together', title: '5. Close-ups', note: 'more detail, some ghosting' },
   { id: 'two-more-start-to-finish', title: 'Two new people', note: 'the whole pipeline' },
+  { id: 'portraits', title: 'December update', note: 'mohawk and curls' },
   { id: 'where-i-got-to', title: 'Where I got to', note: 'not solved yet' },
 ]} />
 
@@ -28,6 +30,8 @@ Inspired by [VoxelKei's splat humans](https://splat-human.vk.land), I slopped ou
 One image of a person in. A 3D Gaussian splat you can spin around out. The code's all [open source on GitHub](https://github.com/Vochsel/splat-people) if you want to try it yourself.
 
 The best ones (plus a hug, a toon, a yeti and a jelly from after this post) are in the [splat gallery](/splats).
+
+December update — [two new portraits](#portraits). I got the faces sharper and then spent ages trying to work out why I liked them less.
 
 ## Results
 
@@ -199,6 +203,27 @@ The head close-up really earns its keep. Here's walt from the full-body orbit al
 
 <Figure src="/blog/splat-people/media/5-walt-closeups.jpg" alt="Two renders of walt's face; the right one is much sharper, with freckles and knit texture" caption="Left: one full-body orbit. Right: plus the head close-up. Same angle." />
 
+## Portraits
+
+*12 December 2026*
+
+I gave myself an easier job. Just do the head and shoulders. Then I gave one of them a massive mohawk and a fur coat.
+
+<Row>
+  <Splat src={`${SPLAT_BASE}/mohawk`} label="mohawk" caption={<a href="/splats/mohawk">Open mohawk full screen</a>} />
+  <Splat src={`${SPLAT_BASE}/curls`} label="curls" caption={<a href="/splats/curls">Open curls full screen</a>} />
+</Row>
+
+Hit **face** on curls and drag her a little bit left and right. Look at the little white dots in her eyes. They’re stuck there.
+
+These are the ones I kept. I lined the original image up with the splat and used it to put detail back on the face. You can follow a curl round the side of her head, which I’m pretty happy with. The bottom of the jacket is where I ran out of person.
+
+I tried doing the same thing with two extra angles from Nano Banana, then seven. I also tried a much sharper pass on the eyes. I could get a better score against the original photo and a worse looking human. Some of the stuff I’d sharpened into the skin looked suspiciously like JPEG blocks. I lost individual eyelashes and pores. My attempt at fixing the reflections made it weirder.
+
+The bit I really miss is the way the light slides across someone’s cheek as you move. These two splats store a fixed colour per Gaussian. Turning the camera changes which ones you see. There’s no instruction in the file for how shiny that bit of cheek should look from here.
+
+Which got me wondering. If a video model can already imagine the whole way round someone, can I get the 3D out of it before it turns it all back into pixels?
+
 ## Try it
 
 The code's up at [github.com/Vochsel/splat-people](https://github.com/Vochsel/splat-people). One command takes a prompt (or your own photo) to a splat. The front image can come from [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) or [fal](https://fal.ai), and the heavy lifting runs on [Modal](https://modal.com). Everything that didn't make the cut is in the [`experiments/` folder](https://github.com/Vochsel/splat-people/tree/main/experiments), along with the [very long lab notes](https://github.com/Vochsel/splat-people/blob/main/experiments/NOTES.md).
@@ -211,9 +236,9 @@ One caveat. HumanOrbit doesn't have a licence yet, and its camera step uses VGGT
 
 Honestly? I haven't been able to make the matching work. One orbit is consistent but soft. Anything that adds detail (upscaling, close-ups, re-rendering) brings in a second opinion on what the person looks like, and a splat shows you every disagreement as ghosting. I got it smaller each time. I never got rid of it.
 
-Up close the clothes are also softer than the photo, and the backs of people are invented and a bit mottled. Things I'd try next:
+Up close the clothes are also softer than the photo, and the backs of people are invented and a bit mottled. My original list from November was
 
-- **A better orbit model.** Pretty much every problem here is frames disagreeing. HumanOrbit at higher res, or something trained on more poses, would beat any amount of cleanup after the fact. I suspect this is the real answer.
+- **A better orbit model.** Pretty much every problem here is frames disagreeing. I wanted to try HumanOrbit at higher res, or something trained on more poses.
 - **Generate the close-up from the orbit, not the photo.** Condition the head orbit on the full-body orbit's own frames, so it's refining one head rather than inventing a second.
 - **Close-ups that don't cut through limbs.** A torso crop wide enough to keep both arms whole might get the clothes the same treatment as the face.
 - **The edges.** HumanOrbit cuts the person out with a hard edge, which leaves a rim of grey backdrop in the hair and a teal fringe on some arms. I want to try generating on a flat colour and keeping it.

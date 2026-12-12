@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom'
 // previous one into a still image and frees its GPU memory. Until then the reader sees <src>.webp, a
 // still of the splat from the camera it starts at, so loading doesn't jump.
 
-type SplatMeta = { center: [number, number, number]; rotation: number[][]; height: number; splats: number }
+type SplatMeta = { center: [number, number, number]; rotation: number[][]; height: number; splats: number; faceY?: number; faceDistance?: number }
 export type Mounted = {
   splats: number
   frame: (face: boolean) => void
@@ -329,12 +329,14 @@ export async function mount(el: HTMLDivElement, src: string, alive: () => boolea
   scene.add(holder)
   await mesh.initialized
 
-  // once the person is 1.7 tall and centred, the face sits near y = 0.73
+  // Full-body defaults. Portrait crops supply their own framing.
   const frame = (face: boolean) => {
-    const y = face ? 0.73 : 0
+    const y = face ? (meta.faceY ?? 0.73) : 0
     const dir = camera.position.clone().sub(controls.target).setY(0).normalize()
     controls.target.set(0, y, 0)
-    camera.position.copy(dir.multiplyScalar(face ? 0.9 : 4.2)).setY(y + 0.05)
+    const d = face ? (meta.faceDistance ?? 0.9) : 4.2
+    const fit = meta.faceDistance ? Math.max(1, 0.8 * el.clientHeight / Math.max(1, el.clientWidth)) : 1
+    camera.position.copy(dir.multiplyScalar(Math.min(controls.maxDistance, d * fit))).setY(y + 0.05)
     controls.update()
   }
   camera.position.set(0, 0.1, 4.2)
