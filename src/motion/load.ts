@@ -13,7 +13,7 @@ type Transfer = Omit<Clip, 'samples'> & {
   samples: ArrayBuffer | null
 }
 
-export function loadClip(root: string, signal: AbortSignal, progress: (percent: number) => void) {
+export function loadClip(manifest: string, signal: AbortSignal, progress: (percent: number) => void) {
   return new Promise<Clip>((resolve, reject) => {
     if (signal.aborted) return reject(signal.reason)
     const worker = new Worker(new URL('./decode.worker.ts', import.meta.url), { type: 'module' })
@@ -42,6 +42,6 @@ export function loadClip(root: string, signal: AbortSignal, progress: (percent: 
         resolve({ scene, fps, data, bands, samples: extra })
       } catch (e) { reject(e) }
     }
-    worker.postMessage(new URL(root, document.baseURI).href.replace(/\/$/, ''))
+    worker.postMessage(new URL(manifest, document.baseURI).href)
   })
 }

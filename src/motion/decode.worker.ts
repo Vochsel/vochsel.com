@@ -6,6 +6,7 @@ import type { Scene } from './render'
 type Manifest = {
   format: string
   frames: number
+  faceStart?: number
   fps: number
   count: number
   directional: number
@@ -94,14 +95,15 @@ function detail(bytes: Uint8Array, count: number, frames: number) {
   return result.buffer
 }
 
-async function decode(root: string) {
-  const response = await fetch(root + '/scene.json')
+async function decode(manifest: string) {
+  const response = await fetch(manifest)
   if (!response.ok) throw Error('Missing animation manifest')
   const meta: Manifest = await response.json()
   const { count, frames, directional, fps, config, eyes } = meta
   const valid = (v: number, max: number) => Number.isInteger(v) && v >= 1 && v <= max
   if (meta.format !== 'splat-motion/1' || !valid(count, 2_000_000) ||
     !valid(directional + 1, count + 1) || !valid(frames, 3600) || !(fps > 0 && fps <= 240) ||
+    (meta.faceStart !== undefined && !valid(meta.faceStart + 1, count + 1)) ||
     !(config.space_scale > 0) || !(config.marginal_threshold > 0 && config.marginal_threshold < 1) ||
     ![meta.minimum, meta.step].every(a => a.length === 4 && a.every(Number.isFinite)) ||
     (eyes && (!valid(eyes.count, 100000) || eyes.count%2 || !(eyes.sigma > 0)))) throw Error('Invalid scene manifest')
@@ -111,7 +113,7 @@ async function decode(root: string) {
   if (total > 160_000_000) throw Error('Scene is too large')
   let received = 0, percent = -1
   async function download(name: string, size: number) {
-    const res = await fetch(root + '/' + name + '.bin')
+    const res = await fetch(new URL(name + '.bin', manifest))
     if (!res.ok || !res.body) throw Error('Missing ' + name + ' stream')
     const reader = res.body.pipeThrough(new DecompressionStream('gzip')).getReader()
     const buffer = new Uint8Array(size)
@@ -134,7 +136,7 @@ async function decode(root: string) {
     eyes ? download('eyes', eyeSize).then(bytes => detail(bytes, eyes.count, frames)) : null,
   ])
   const times = Array.from({ length: frames }, (_, i) => i / fps)
-  const scene: Scene = { config, count, directional, times }
+  const scene: Scene = { config, count, directional, times, faceStart: meta.faceStart }
   const transfer = [data.buffer, bands.buffer]
   if (samples) transfer.push(samples)
   postMessage({ scene, data, bands, samples, eyes, fps }, { transfer })

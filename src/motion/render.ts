@@ -90,6 +90,7 @@ export type Scene = {
   count: number
   directional: number
   parentCount?: number
+  faceStart?: number
   times: number[]
   config: { space_scale: number, near: number, far: number, marginal_threshold: number }
 }
@@ -130,6 +131,7 @@ export function createRenderer(canvas: HTMLCanvasElement, scene: Scene, data: Fl
   gl.useProgram(drawProgram)
   gl.uniform1i(uniform('suppressStreaks'), +clean)
   gl.uniform1i(uniform('fixedCount'), count)
+  gl.uniform1i(uniform('faceStart'), scene.faceStart ?? scene.parentCount ?? count)
   const extraRow = Math.ceil(count * 5 / WIDTH)
   const rows = Math.ceil(points * 5 / WIDTH)
   const dynamic = new Float32Array(rows * WIDTH * 4)

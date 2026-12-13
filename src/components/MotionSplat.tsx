@@ -65,7 +65,7 @@ export default function MotionSplat({ src, name }: { src: string, name: string }
       try {
         const { mountPortrait } = await import('../motion/portrait')
         if (controller.signal.aborted) return
-        const player = await mountPortrait(surface, src, controller.signal, setProgress)
+        const player = await mountPortrait(surface, src + '/scene.v2.json', controller.signal, setProgress)
         if (controller.signal.aborted) return player.dispose()
         api.current = player
         setDuration(player.duration)
@@ -126,9 +126,9 @@ export default function MotionSplat({ src, name }: { src: string, name: string }
   }
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_50%_38%,#515052,#151617_84%)]">
+    <div className="absolute inset-0 overflow-hidden [container-type:size] bg-[radial-gradient(ellipse_at_50%_38%,#515052,#151617_84%)]">
       <video
-        ref={video} className={`absolute inset-0 h-full w-full object-contain ${ready ? 'opacity-0' : ''}`}
+        ref={video} className={`absolute inset-0 m-auto aspect-[4/5] w-full max-w-[80cqh] object-contain [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] ${ready ? 'opacity-0' : ''}`}
         playsInline loop muted={muted} preload="auto"
         src={src + '/portrait.mp4'} poster={src + '/cover.webp'}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
@@ -139,7 +139,7 @@ export default function MotionSplat({ src, name }: { src: string, name: string }
         key={attempt} ref={canvas} aria-label="Animated Gaussian splat of Curls. Drag to orbit or pinch to zoom."
         className={`absolute inset-0 h-full w-full cursor-grab touch-none active:cursor-grabbing ${ready ? '' : 'pointer-events-none opacity-0'}`} />
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/50 to-transparent px-4 pb-10 pt-4 font-mono text-xs text-gray-200 md:px-6">
-        <div aria-live="polite">
+        <div aria-live="polite" aria-atomic="true">
           {mode === 'loading' && <span aria-live="off">loading 4D · {progress}%</span>}
           {mode === 'video' && 'video preview'}
           {mode === 'error' && "couldn't load the clip"}

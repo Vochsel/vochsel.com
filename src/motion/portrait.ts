@@ -18,9 +18,9 @@ export function portraitCamera(camera: PerspectiveCamera, target: Vector3, phase
   camera.lookAt(target)
 }
 
-export async function mountPortrait(canvas: HTMLCanvasElement, root: string, signal: AbortSignal,
+export async function mountPortrait(canvas: HTMLCanvasElement, manifest: string, signal: AbortSignal,
                                     progress: (percent: number) => void) {
-  const { scene, data, bands, samples, fps } = await loadClip(root, signal, progress)
+  const { scene, data, bands, samples, fps } = await loadClip(manifest, signal, progress)
   if (signal.aborted) throw signal.reason
   const renderer = createRenderer(canvas, scene, data, bands, true, samples)
   const camera = new PerspectiveCamera(20)
@@ -49,8 +49,10 @@ export async function mountPortrait(canvas: HTMLCanvasElement, root: string, sig
     const width = canvas.clientWidth, height = canvas.clientHeight
     if (!width || !height) return
     if (follow) {
-      const narrow = Math.max(1, 0.69 * height / width)
-      portraitCamera(camera, controls.target, 2 * Math.PI * frame / last, unit, 1.08 * narrow, -0.008)
+      // Match the preview's 4:5 framing, even in a narrower container.
+      const fit = Math.max(1, 0.8 * height / width)
+      camera.fov = 360 / Math.PI * Math.atan(fit * Math.tan(Math.PI / 18))
+      portraitCamera(camera, controls.target, 2 * Math.PI * frame / last, unit)
     }
     // Bound fragment work on high-DPI displays, particularly on phones.
     const density = Math.min(devicePixelRatio, 2, Math.sqrt(1_950_000 / (width * height)))
@@ -68,6 +70,7 @@ export async function mountPortrait(canvas: HTMLCanvasElement, root: string, sig
   function frame(close: boolean) {
     follow = !close
     if (close) {
+      camera.fov = 20
       controls.target.set(0.007 * unit, 1.53 * unit, 0.132 * unit)
       camera.position.copy(controls.target)
       camera.position.z += unit * Math.max(0.98, 0.49 * canvas.clientHeight / Math.max(1, canvas.clientWidth))

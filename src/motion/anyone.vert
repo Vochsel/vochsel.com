@@ -10,7 +10,7 @@ uniform mat4 view;
 uniform vec3 eye;
 uniform vec3 portraitOrigin;
 uniform bool angular, suppressStreaks;
-uniform int fixedCount, faceOffset;
+uniform int fixedCount, faceOffset, faceStart;
 out vec2 uv;
 flat out vec4 color;
 
@@ -81,6 +81,10 @@ void main() {
   }
   vec3 rgb = radiance(normalize(center-eye),int(b.w));
   if (portraitOrigin.y > 0.0 && int(index) < fixedCount) {
+    // The refinement was fitted from six front-facing views. Transition back
+    // to the 24-camera field before extrapolated SH start breaking up in profile.
+    if (int(index) >= faceStart)
+      opacity *= smoothstep(0.59,0.82,normalize(eye-portraitOrigin).z);
     // The silhouette of dark curls contains bright, saturated residuals from
     // the generated backgrounds. Leave the face and tracked eyes untouched.
     vec3 h = (center - portraitOrigin);
