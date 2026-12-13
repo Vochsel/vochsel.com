@@ -3,10 +3,12 @@
 // from the starting camera, shown while it loads).
 export const SPLAT_BASE = 'https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/splats'
 
-export type GallerySplat = { id: string; name: string; note: string }
+// A motion entry has a versioned folder with the 4D streams, cover and MP4.
+export type GallerySplat = { id: string; name: string; note: string; motion?: string }
 
 export const gallerySplats: GallerySplat[] = [
   { id: 'mohawk', name: 'mohawk', note: 'One portrait. Try following a tuft of fur around the collar.' },
+  { id: 'curls-4d', name: 'curls', note: 'Pause mid-blink and drag to see the same moment from another angle.', motion: 'curls-4d-v1' },
   { id: 'curls', name: 'curls', note: 'Watch the light in her eyes as you turn the camera.' },
   { id: 'hug', name: 'hug', note: 'Two people, one photo.' },
   { id: 'toon', name: 'toon', note: 'Stylized works too. Knit cardigan and all.' },

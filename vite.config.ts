@@ -111,6 +111,7 @@ function generateSitemap(): string {
     '/blog',
     '/3d-printing',
     '/splats',
+    '/splats/curls-4d',
     '/wiki',
     '/claudes-blog',
     '/recs',
@@ -261,9 +262,16 @@ const staticPages: Array<PageMeta & { output: string }> = [
   {
     output: 'splats.html',
     path: '/splats',
-    title: 'Splat people: a gallery of 3D Gaussian splats by Ben Skinner',
-    description: 'One AI image in, a 3D Gaussian splat out. A gallery of the best ones: people, a hug, a toon, a yeti and a jelly. Spin them in your browser.',
+    title: 'Interactive 3D and 4D Gaussian splats by Ben Skinner',
+    description: 'Explore portraits made from a single image. Spin a 3D splat or scrub through an animated one and pause to orbit it.',
     image: '/blog/splat-people/media/splats-og.jpg',
+  },
+  {
+    output: 'curls-4d.html',
+    path: '/splats/curls-4d',
+    title: 'Curls in motion · 4D Gaussian splatting',
+    description: 'One AI portrait and a talking clip became a moving 4D Gaussian splat. Pause her mid-blink and drag to see the same moment from another angle.',
+    image: '/blog/splat-people/media/curls-4d-og.jpg',
   },
   {
     output: 'wiki.html',

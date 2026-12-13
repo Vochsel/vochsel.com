@@ -34,6 +34,7 @@
     { "source": "/recs", "destination": "/recs.html" },
     { "source": "/3d-printing", "destination": "/3d-printing.html" },
     { "source": "/splats", "destination": "/splats.html" },
+    { "source": "/splats/curls-4d", "destination": "/curls-4d.html" },
     { "source": "/splats/:id", "destination": "/splats.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
