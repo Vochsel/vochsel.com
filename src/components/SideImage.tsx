@@ -9,7 +9,7 @@ interface SideImageProps {
 }
 
 /**
- * Tall image that sticks beside its text while you scroll.
+ * Tall image that sits beside its text.
  * Hidden below `md`: put an inline `md:hidden` copy in the text for phones.
  */
 export default function SideImage({ src, alt, width, height, children }: SideImageProps) {
@@ -18,7 +18,7 @@ export default function SideImage({ src, alt, width, height, children }: SideIma
       <div className="[&>:first-child]:!mt-0">{children}</div>
       <div className="not-prose mt-2 hidden md:block">
         <img
-          className="site-media sticky top-24 w-full"
+          className="site-media w-full"
           src={src}
           alt={alt}
           width={width}
