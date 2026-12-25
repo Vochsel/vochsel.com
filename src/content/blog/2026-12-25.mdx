@@ -6,7 +6,11 @@ visible: true
 image: /blog/no-one-will-drive/self-driving-stats.webp
 ---
 
+import SideImage from '../../components/SideImage'
+
 # No one will drive in five years
+
+<SideImage src="/blog/no-one-will-drive/self-driving-stats.webp" alt="Tesla Self-Driving Stats for a Model Y: 54% self-driven, 2,403 of 4,488 km, longest streak 223.1 km" width={1290} height={2037}>
 
 For Christmas this year we went to Byron Bay to visit family. To fully wear in the new Tesla, we drove up from Sydney - a good ol' fashioned road trip, except the car did the driving. It's [about 950km](https://www.travellers-autobarn.com.au/blog/sydney-to-byron-bay-road-trip), and I've been singing its praises since.
 
@@ -14,11 +18,11 @@ This was Tesla's FSD (Supervised) on [v14.3.12](https://notanfsdtracker.com/aust
 
 The tech is kinda wild when you spell it out. It's [one big neural network](https://threadreaderapp.com/thread/1982161471644545387) - camera footage goes in, steering and acceleration come out. And that got me up the coast.
 
-Overall, the car has now driven 2,403 of 4,488km by itself:
+Overall, the car has now driven 2,403 of 4,488km by itself.
 
-<div className="not-prose my-8">
+<div className="not-prose my-8 md:hidden">
   <img
-    className="site-media mx-auto w-full max-w-sm"
+    className="site-media w-full max-w-sm"
     src="/blog/no-one-will-drive/self-driving-stats.webp"
     alt="Tesla Self-Driving Stats for a Model Y: 54% self-driven, 2,403 of 4,488 km, longest streak 223.1 km"
     width="1290"
@@ -29,7 +33,7 @@ Overall, the car has now driven 2,403 of 4,488km by itself:
 
 --
 
-It's clear to me this will be revolutionary, and road trips are the small part of it. I keep thinking about my grandparents, who could benefit from this so much. Giving up the car keys can [feel like grief](https://www.acu.edu.au/about-acu/news/2026/september/giving-up-the-car-keys-can-feel-like-grief-for-older-australians-acu-research) for older people, and with a car that drives itself you'd never really have to.
+It's clear to me this will be revolutionary, and road trips are the small part of it. I keep thinking about my grandparents, who could benefit from this so much.
 
 It's not quite there yet. FSD still needs a driver watching the whole time, and the law here has to catch up too (the plan is [select locations from 2027](https://www.ntc.gov.au/transport-reform/automated-vehicle-program)). However Waymo just did [925,000 rides in a week](https://waymo.com/blog/2026/12/2026-year-in-review/) in the US with no one in the driver's seat, so the version my grandparents would need already exists.
 
@@ -41,7 +45,7 @@ Happy holidays!
 
 <div className="not-prose my-8">
   <img
-    className="site-media mx-auto w-full max-w-md"
+    className="site-media w-full max-w-sm"
     src="/blog/no-one-will-drive/dog-on-couch.webp"
     alt="A curly brown dog lying on a cream couch"
     width="1200"
@@ -51,3 +55,5 @@ Happy holidays!
 </div>
 
 \- Ben
+
+</SideImage>
