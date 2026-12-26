@@ -11,6 +11,8 @@ export interface Post {
   excerpt?: string
   // optional picture for the blog list: `thumbnail:` in the frontmatter, else the share `image:`
   thumbnail?: string
+  // the share picture, when the post sets its own
+  image?: string
 }
 
 const today = new Date().toISOString().slice(0, 10)
@@ -26,6 +28,7 @@ export const posts: Post[] = Object.entries(modules)
       date: fm.date ?? slug,
       excerpt: fm.excerpt,
       thumbnail: fm.thumbnail ?? fm.image,
+      image: fm.image,
     }
   })
   .filter(p => p.date <= today)

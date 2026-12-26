@@ -34,6 +34,7 @@ export default function BlogPost() {
     type: 'article',
     date: post?.date,
     author: 'Ben Skinner',
+    image: post?.image,
   })
 
   useEffect(() => {

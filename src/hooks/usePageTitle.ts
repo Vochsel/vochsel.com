@@ -1,16 +1,17 @@
 import { useEffect } from 'react'
+import { ogImageFor } from '../data/ogImages'
 
 const SITE_URL = 'https://vochsel.com'
 const SITE_NAME = 'vochsel'
 const DEFAULT_TITLE = 'Ben Skinner — 3D Art, Music, Objects & Writing'
 const DEFAULT_DESCRIPTION = 'The creative work of Ben Skinner: 3D art, music, objects, clothing, writing, and software projects.'
-const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`
 
 export interface PageMetaOptions {
   description?: string
   type?: 'website' | 'article'
   date?: string
   author?: string
+  image?: string
 }
 
 function setMeta(selector: string, attribute: 'name' | 'property', key: string, content: string) {
@@ -27,7 +28,7 @@ function setPageMeta(title: string, options: PageMetaOptions = {}, path = '/') {
   const fullTitle = title === DEFAULT_TITLE ? title : `${title} | ${SITE_NAME}`
   const description = options.description ?? DEFAULT_DESCRIPTION
   const canonicalUrl = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`
-  const imageUrl = DEFAULT_IMAGE
+  const imageUrl = `${SITE_URL}${options.image ?? ogImageFor(path)}`
 
   document.title = fullTitle
   setMeta('meta[name="description"]', 'name', 'description', description)
@@ -88,5 +89,5 @@ export function usePageTitle(title?: string, options: PageMetaOptions = {}) {
 
     setPageMeta(title, options, window.location.pathname)
     return () => setPageMeta(DEFAULT_TITLE, { description: DEFAULT_DESCRIPTION }, '/')
-  }, [title, options.description, options.type, options.date, options.author])
+  }, [title, options.description, options.type, options.date, options.author, options.image])
 }

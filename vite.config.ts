@@ -7,6 +7,7 @@ import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
 import rehypeSlug from 'rehype-slug'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs'
 import { resolve } from 'path'
+import { ogImageFor } from './src/data/ogImages'
 
 const SITE_URL = 'https://vochsel.com'
 
@@ -173,7 +174,7 @@ interface PageMeta {
 function setHtmlMeta(template: string, meta: PageMeta): string {
   const fullTitle = `${meta.title} | vochsel`
   const canonicalUrl = `${SITE_URL}${meta.path}`
-  const imageUrl = `${SITE_URL}${meta.image ?? '/og-image.jpg'}`
+  const imageUrl = `${SITE_URL}${meta.image ?? ogImageFor(meta.path)}`
   const escapedTitle = escapeXml(fullTitle)
   const escapedDescription = escapeXml(meta.description)
   const escapedUrl = escapeXml(canonicalUrl)
@@ -188,9 +189,13 @@ function setHtmlMeta(template: string, meta: PageMeta): string {
     .replace(/<meta property="og:title" content=".*?" \/>/, `<meta property="og:title" content="${escapedTitle}" />`)
     .replace(/<meta property="og:description" content=".*?" \/>/, `<meta property="og:description" content="${escapedDescription}" />`)
     .replace(/<meta property="og:image" content=".*?" \/>/, `<meta property="og:image" content="${escapedImage}" />`)
+    .replace(/<meta property="og:image:alt" content=".*?" \/>/, `<meta property="og:image:alt" content="${escapedTitle}" />`)
     .replace(/<meta name="twitter:title" content=".*?" \/>/, `<meta name="twitter:title" content="${escapedTitle}" />`)
     .replace(/<meta name="twitter:description" content=".*?" \/>/, `<meta name="twitter:description" content="${escapedDescription}" />`)
     .replace(/<meta name="twitter:image" content=".*?" \/>/, `<meta name="twitter:image" content="${escapedImage}" />`)
+
+  // A picture set by the page itself can be any size, so don't claim the cards' 1200x630 for it.
+  if (meta.image) html = html.replace(/\s*<meta property="og:image:(?:width|height)" content=".*?" \/>/g, '')
 
   if (meta.type === 'article') {
     const schema = JSON.stringify({
@@ -264,7 +269,6 @@ const staticPages: Array<PageMeta & { output: string }> = [
     path: '/splats',
     title: 'Interactive 3D and 4D Gaussian splats by Ben Skinner',
     description: 'Explore portraits made from a single image. Spin a 3D splat or scrub through an animated one and pause to orbit it.',
-    image: '/blog/splat-people/media/splats-og.jpg',
   },
   {
     output: 'curls-4d.html',

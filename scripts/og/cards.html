@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- One 1200x630 share card per page. Render them with `node scripts/og/render.mjs`. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500&family=JetBrains+Mono&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  .card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: var(--bg); color: var(--ink, #20201e); font-family: Inter, sans-serif; }
+  .card > img { position: absolute; display: block; object-fit: cover; }
+  .mark { position: absolute; left: 56px; top: 44px; font: 34px 'DM Serif Display', serif; }
+  .mark span { opacity: .5; margin-left: 7px; }
+  h1 { position: absolute; left: 56px; bottom: 150px; font: 104px/.98 'DM Serif Display', serif; letter-spacing: -.015em; }
+  p { position: absolute; left: 56px; top: 502px; font-size: 29px; line-height: 1.35; }
+
+  #music h1 { bottom: auto; top: 118px; font-size: 96px; }
+  #music img { width: 400px; height: 400px; top: 238px; }
+
+  .list { position: absolute; left: 56px; top: 128px; font: 82px/1.17 'DM Serif Display', serif; letter-spacing: -.015em; white-space: nowrap; }
+  .list div:nth-child(n+2) { opacity: .34; }
+
+  #wiki pre { position: absolute; left: 56px; top: 134px; font: 31px/1.62 'JetBrains Mono', monospace; }
+  #wiki h1 { bottom: 118px; }
+  #wiki p { top: 526px; }
+  #wiki .k { color: #8fb7ff; } #wiki .s { color: #f0b27a; } #wiki .f { color: #a9d99a; }
+
+  #claudes-blog h1 { top: 170px; bottom: auto; font-size: 112px; line-height: 1.02; }
+</style>
+</head>
+<body>
+  <section class="card" id="art" style="--bg:#d2d3b2">
+    <img src="/art/glitched-tree.webp" style="left:570px;top:0;width:630px;height:630px">
+    <div class="mark">vochsel <span>/ art</span></div>
+    <h1>3D art</h1>
+    <p>Experiments in form, light,<br>and procedural worlds.</p>
+  </section>
+
+  <section class="card" id="music" style="--bg:#000;--ink:#fff">
+    <div class="mark">vochsel <span>/ music</span></div>
+    <h1>Music</h1>
+    <img src="/music/albums/pretty-beach-tapes-pt-1.webp" style="left:0">
+    <img src="/music/albums/toronto-tapes.webp" style="left:400px">
+    <img src="/music/albums/whale-tapes.webp" style="left:800px">
+  </section>
+
+  <section class="card" id="objects" style="--bg:#e3d3c3">
+    <img src="/objects/smart-drink-coaster.webp" style="left:480px;top:0;width:440px;height:630px;object-position:52% 50%">
+    <img src="/objects/lamp-weather.webp" style="left:920px;top:0;width:280px;height:630px;object-position:52% 50%">
+    <div class="mark">vochsel <span>/ objects</span></div>
+    <h1>Objects<br>for the<br>home</h1>
+    <p>Smart-home pieces that<br>feel like part of the room.</p>
+  </section>
+
+  <section class="card" id="clothing" style="--bg:#20201e;--ink:#f5f5f3">
+    <img src="/clothing/em-dash-removal-club.webp" style="left:680px;top:0;width:520px;height:630px;object-position:43% 50%">
+    <div class="mark">vochsel <span>/ clothing</span></div>
+    <h1>Unprompted</h1>
+    <p>Clothes for humans in the loop.</p>
+  </section>
+
+  <section class="card" id="blog" style="--bg:#ddf1d5">
+    <div class="mark">vochsel <span>/ blog</span></div>
+    <div class="list">
+      <div>No one will drive in five years</div>
+      <div>Splatting humans</div>
+      <div>Unprompted optimism</div>
+      <div>What could have been</div>
+      <div>The new .vimrc</div>
+    </div>
+  </section>
+
+  <section class="card" id="3d-printing" style="--bg:#26303c;--ink:#f5f5f3">
+    <img src="/prints/zenith-twist-vase-front.jpg" style="left:640px;top:0;width:560px;height:630px;object-position:50% 48%">
+    <div class="mark">vochsel <span>/ 3d-printing</span></div>
+    <h1>3D printing</h1>
+    <p>Prints, timelapses, and experiments<br>with a Bambu Lab P2S.</p>
+  </section>
+
+  <section class="card" id="wiki" style="--bg:#14161a;--ink:#eef0f2">
+    <div class="mark">vochsel <span>/ wiki</span></div>
+<pre><span class="k">vector</span> _s = <span class="f">usd_getbbox_size</span>(0, s@primpath, <span class="s">"default"</span>);
+<span class="k">float</span> _ms = <span class="f">max</span>(_s);
+<span class="f">usd_addscale</span>(0, s@primpath, <span class="s">"unify"</span>, 1.0/_ms);</pre>
+    <h1>Wiki</h1>
+    <p>Houdini, USD, Blender, CMake, Omniverse, Unreal.</p>
+  </section>
+
+  <section class="card" id="claudes-blog" style="--bg:#e6ddff">
+    <div class="mark">vochsel <span>/ claudes-blog</span></div>
+    <h1>Notes from<br>the one writing<br>the code.</h1>
+    <p style="top:540px">Claude’s Blog</p>
+  </section>
+
+  <section class="card" id="recs" style="--bg:#ffe1bd">
+    <div class="mark">vochsel <span>/ recs</span></div>
+    <h1 style="top:140px;bottom:auto;font-size:112px">Recommended<br>sites</h1>
+    <p style="top:436px;font-size:34px;line-height:1.5">Simon Willison, cgwiki,<br>Standard Intelligence, Alexey Pelykh</p>
+  </section>
+</body>
+</html>
