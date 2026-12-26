@@ -1,6 +1,4 @@
 import { type FormEvent, useState } from 'react'
-import { ConvexProvider, ConvexReactClient, useMutation } from 'convex/react'
-import { api } from '../../convex/_generated/api'
 import { countries } from '../data/countries'
 
 export type WaitlistVariant = 'art' | 'object' | 'music'
@@ -49,7 +47,15 @@ function saveProfile(profile: SavedWaitlistProfile) {
   }
 }
 
-const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL)
+async function joinWaitlist(signup: { email: string; country: string; variant: WaitlistVariant; source: string }) {
+  const response = await fetch('/api/waitlist', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(signup),
+  })
+  if (!response.ok) throw new Error(`Waitlist signup failed: ${response.status}`)
+  return await response.json() as { status: 'joined' | 'already_joined' }
+}
 
 const copy: Record<WaitlistVariant, { heading: string; description: string; success: string }> = {
   art: {
@@ -69,8 +75,7 @@ const copy: Record<WaitlistVariant, { heading: string; description: string; succ
   },
 }
 
-function WaitlistForm({ variant, source }: WaitlistProps) {
-  const joinWaitlist = useMutation(api.waitlist.join)
+export default function Waitlist({ variant, source }: WaitlistProps) {
   const [profile, setProfile] = useState<SavedWaitlistProfile | null>(loadSavedProfile)
   const [email, setEmail] = useState(profile?.email ?? '')
   const [country, setCountry] = useState(profile?.country ?? '')
@@ -193,13 +198,5 @@ function WaitlistForm({ variant, source }: WaitlistProps) {
         </p>
       )}
     </aside>
-  )
-}
-
-export default function Waitlist(props: WaitlistProps) {
-  return (
-    <ConvexProvider client={convex}>
-      <WaitlistForm {...props} />
-    </ConvexProvider>
   )
 }
