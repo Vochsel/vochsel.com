@@ -10,16 +10,15 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "waitlist": "convex data artWaitlist --prod --order asc",
     "deploy": "npm run build && vercel --prod",
     "deploy:preview": "npm run build && vercel"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@sparkjsdev/spark": "^2.4.0",
     "@tiptap/pm": "^3.20.0",
     "@tiptap/react": "^3.20.0",
     "@tiptap/starter-kit": "^3.20.0",
-    "convex": "^1.42.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.1",
