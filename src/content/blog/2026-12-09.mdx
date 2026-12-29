@@ -1,0 +1,26 @@
+---
+title: Projects, but not those projects
+date: "2026-12-09"
+excerpt: Claude Code has a new feature called projects. I hate the name, but the thing behind it is pretty nifty.
+visible: false
+---
+
+# Projects, but not those projects
+
+Claude Code has a new feature called projects. Not to be confused with Claude's other feature called projects.
+
+I hate that they reused the name. But, naming is hard. Projects, sessions, repos, workspaces, threads, chats... every tool uses them to mean something slightly different, and there's never a clean answer.
+
+Anyway. The new projects are kinda just a chat with an orchestrator built in. You talk to the project, and it spins off threads to go and do the actual work. (This post was written that way - I asked the project chat for it, and a thread went off and drafted it.)
+
+One neat thing is that multiple git repos can be linked in one project.
+
+In practice, the orchestrator becomes the place I dump new requests and ask for status.
+
+Threads can also send messages between each other, and up and down to the coordinator. There's also renaming threads - and linking a thread to an external work object (like a PR). Pretty nifty.
+
+Only thing I'd want is one more level. Right now it's project -> threads, and that's it (well, threads can use subagents, but they can't start their own threads). Maybe that's what messaging other projects is for...
+
+Still hate the name though.
+
+\- Ben
