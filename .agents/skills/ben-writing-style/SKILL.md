@@ -69,6 +69,13 @@ Repeat the title as an H1, write the body in MDX, and sign off with:
 \- Ben
 ```
 
+## Ben's edits to drafts (follow these)
+
+- No setup-then-reveal lines: "The catch?", "But it's not why I've stuck around." (router post, 2026-12-07).
+- No cute openers or punchy fragment pairs ("That friction sounds small. It isn't.").
+- No closing moral. End on the plain point and stop.
+- Name the real tools he uses rather than generic ones. Cut placeholders instead of padding around them.
+
 ## Final pass
 
 Before finishing, check that the draft:
