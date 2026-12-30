@@ -1,0 +1,9 @@
+The clips in this folder are short mixes made from these songs by Kevin MacLeod (incompetech.com):
+
+  "Ethernight Club", "Werq", "Getting it Done", "Too Cool", "Latin Industries", "Raving Energy"
+
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+Changes: each clip is the end of one song mixed into the start of another (tempo-stretched, looped, filtered and
+faded) by the mixing code described at https://vochsel.com/blog/counting-to-four. The clips are shared under the same licence.
