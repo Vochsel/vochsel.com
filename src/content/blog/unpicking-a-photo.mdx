@@ -1,0 +1,79 @@
+---
+title: Unpicking a photo
+date: "2026-12-30"
+excerpt: I took one product photo from a Gucci store and had Opus 5.6 rebuild the outfit in 3D, as 21 pattern pieces that a cloth sim sews back together. Not 100% happy with it, but the clothes do come apart.
+visible: true
+image: /blog/unpicking-a-photo/og.jpg
+thumbnail: /blog/unpicking-a-photo/thumb.jpg
+---
+
+import { Video, Figure, Row } from '../../components/Splat'
+
+# Unpicking a photo
+
+Something I've been slopping around with over the break: recreating some high end fashion in 3D.
+
+I took one image from a Gucci store, fed it to Opus 5.6, and did some rounds of iteration on it.
+
+One photo in. A 3D outfit out - one that comes apart into 21 pattern pieces and sews itself back together.
+
+<Video src="/blog/unpicking-a-photo/film.mp4" caption="The photo, the 3D version, then the whole thing unpicked and resewn." />
+
+## The photo
+
+<Figure src="/blog/unpicking-a-photo/photo-vs-render.jpg" alt="The product photo on the left and the 3D render of the same outfit on the right, in the same pose" caption="Left: the photo, all 636 × 1546 pixels of it. Right: the 3D version, rendered from the same camera." />
+
+It's a good photo to try this on. One outfit, plain backdrop, and enough going on that it's obvious when something's off - a washed jacket, a jacquard scarf, jeans with metal hardware on the pockets, loafers.
+
+Side by side it's close. It's not the same. More on that at the end.
+
+## How
+
+The tldr is photo → reference images → a body and some rough 3D → pattern pieces → cloth sim → render.
+
+One photo hides most of an outfit. You never see the back of the jacket, the fingers are in the pockets, and the scarf is wrapped around a neck. So step one is getting an image model to draw what the photo doesn't show. [Nano Banana 3](https://vercel.com/docs/ai-gateway/modalities/image-generation) made 16 reference images - each garment on its own, the scarf laid out flat, close-ups of the fabrics and the hardware.
+
+From there [InstantHMR](https://github.com/Naturalpad-studio/InstantHMR) fits a body to the pose, and [Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D) turns the references into rough meshes on an H100 on [Modal](https://modal.com).
+
+At that point you've basically got a statue. Jacket-shaped mesh, not a jacket.
+
+## 21 pieces
+
+This is the part I like. The clothes are all parametrically created, from garment layouts - flat pattern pieces, like you'd cut out of actual fabric.
+
+10 for the jacket (foreparts, backs, two-piece sleeves, a collar stand and an elasticated waist). 10 for the jeans (fronts, backs, pockets and their linings). One long strip for the scarf. 21 all up, about 3.1 m² of cloth, with a cut list in millimetres and a DXF you could send to a plotter.
+
+<Figure src="/blog/unpicking-a-photo/pattern.jpg" alt="21 flat pattern pieces laid out on a grey backdrop" caption="All 21. Jacket on the left, jeans in the middle, the scarf down the right-hand edge." />
+
+Then it sews them. The pieces get arranged around the body, a cloth sim pulls the 35 seams shut, and gravity and contact do the rest. The jacket alone is about 27,000 particles.
+
+One honest note on the film: the sewing and the drape are simulated. The bit where the clothes fly off and lay themselves out flat is animation.
+
+## Up close
+
+<Row>
+  <Figure src="/blog/unpicking-a-photo/hands.jpg" alt="Close-up render of a hand in a jeans pocket, with the jacket cuff and scarf fringe" caption="Cuff, pocket, fringe." />
+  <Figure src="/blog/unpicking-a-photo/loafer.jpg" alt="Close-up render of a leather loafer with a metal horsebit" caption="The loafer." />
+</Row>
+
+Rendered in [Blender](https://www.blender.org) Cycles at 4K, on Modal GPUs.
+
+Partway through I hit my Modal spending limit. Opus's answer was to write its own little Metal renderer so it could keep going on my Mac, which wasn't on my list. The final film went back to Cycles.
+
+All up it's about 28,000 lines of code, and Opus wrote them.
+
+## Where it's at
+
+Didn't get to 100% satisfaction.
+
+I'm mostly unhappy with the underlying body pose and model. My guy is a bit bulkier than the real one haha. (I might try the new Google GNM Body when it's out.)
+
+The garment draping leaves a lot to be desired too. The real jacket is soft and creased. Mine's a bit stiff.
+
+And a lot of it is made up. Everything the camera didn't see is a guess - the back of the jacket, the hidden fingers, the sizing, how stiff the fabric is. The pattern is one estimated size, and the plotter notes literally say to sample it in test cloth before cutting anything.
+
+So would those 21 pieces sew into a jacket that fits someone?
+
+I genuinely don't know.
+
+\- Ben
