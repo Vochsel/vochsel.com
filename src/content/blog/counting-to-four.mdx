@@ -1,5 +1,5 @@
 ---
-title: Counting to four
+title: "How good can we make local song mixing on an iPhone?"
 date: "2026-12-30"
 excerpt: I asked Claude for a great crossfade in a music player, then spent a week asking if it could be better. It beatmatches on the phone now. For a while it couldn't count to four. Clips included.
 visible: true
@@ -11,7 +11,7 @@ import { Journey } from '../../components/Splat'
 import { Mix, ShuffleDemo } from '../../components/Mix'
 
 <Journey steps={[
-  { id: 'where-it-got-to', title: 'Where it got to' },
+  { id: 'tldr---final-results', title: 'tldr - final results' },
   { id: '1-a-plain-crossfade', title: '1. A plain crossfade', note: 'a hole between songs' },
   { id: '2-matching-the-beat', title: '2. Matching the beat', note: 'in time, sometimes' },
   { id: '3-counting-to-four', title: '3. Counting to four', note: 'right beat, wrong bar' },
@@ -22,7 +22,7 @@ import { Mix, ShuffleDemo } from '../../components/Mix'
   { id: 'whats-still-wrong', title: "What's still wrong", note: 'real drummers, stems' },
 ]} />
 
-# Counting to four
+# How good can we make local song mixing on an iPhone?
 
 I've been building an iPhone music player for venues (bars, restaurants, hotels - anywhere music plays all day and nobody's standing next to it).
 
@@ -30,15 +30,15 @@ Someone else picks the playlists, so the app's whole job is the joins. My first 
 
 This is how that went. The prompts are exactly as I typed them (sorry).
 
-## Where it got to
+## tldr - final results
 
-<Mix id="ethernight-club-werq-full" title="Where it got to" caption="Hit play. The shaded bit is where both songs are playing, and the ticks are the beats they share." />
+<Mix id="ethernight-club-werq-full" title="The final result" caption="Hit play. The shaded bit is where both songs are playing, and the ticks are the beats they share." />
 
 That's Ethernight Club at 117 BPM going into Werq at 125. The app stretches both until they agree, lines up the bars and swaps the bass over halfway through. All on the phone, no server.
 
-The music is royalty free stuff by [Kevin MacLeod](https://incompetech.com), because the real catalogue isn't mine to post. The mixing is the app's actual code, run on my Mac.
+The tldr is it beatmatches now, with the two songs' hits landing ~2 ms apart. It gets the key right 59% of the time (was 21%), and 91% of song changes are close enough to beatmatch (was 72%).
 
-I've had a listen and it's good!
+The music is royalty free stuff by [Kevin MacLeod](https://incompetech.com), because the real catalogue isn't mine to post. The mixing is the app's actual code, run on my Mac.
 
 ## How we got there
 

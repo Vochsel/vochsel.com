@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { mixes, shuffleDemo, type ShuffleRun } from '../data/mixes'
 
-// The clips for the "Counting to four" post: see data/mixes.ts for where they come from.
+// The clips for the song mixing post (blog/counting-to-four): see data/mixes.ts for where they come from.
 const BASE = '/blog/counting-to-four'
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
 

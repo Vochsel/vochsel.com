@@ -1,4 +1,4 @@
-// Data for the "Counting to four" post (components/Mix.tsx). Made by running the app's own mixing code over
+// Data for the song mixing post, blog/counting-to-four (components/Mix.tsx). Made by running the app's own mixing code over
 // royalty free songs by Kevin MacLeod (incompetech.com, CC BY 4.0); the clips are in public/blog/counting-to-four.
 // Times are seconds on the clip's clock. `mix` is where the two songs overlap, `beats` the shared beats inside it,
 // `loops` the start of each pass of a loop (and its end), `lands` where the next song takes over after a cut.
