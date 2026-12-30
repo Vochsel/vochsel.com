@@ -1,7 +1,7 @@
 ---
 title: Counting to four
 date: "2026-12-30"
-excerpt: I asked Claude for a great crossfade in a music player, then spent a week asking if it could be better. It now beatmatches, loops and picks its own cue points, all on the phone. The embarrassing bug was that it couldn't find the start of a bar. Clips included.
+excerpt: I asked Claude for a great crossfade in a music player, then spent a week asking if it could be better. It beatmatches on the phone now. For a while it couldn't count to four. Clips included.
 visible: true
 image: /blog/counting-to-four/og.jpg
 thumbnail: /blog/counting-to-four/thumb.jpg
@@ -16,30 +16,29 @@ import { Mix, ShuffleDemo } from '../../components/Mix'
   { id: '2-matching-the-beat', title: '2. Matching the beat', note: 'in time, sometimes' },
   { id: '3-counting-to-four', title: '3. Counting to four', note: 'right beat, wrong bar' },
   { id: '4-not-starting-from-000', title: '4. Not starting from 0:00', note: 'leave on the phrase' },
-  { id: '5-loops-and-knowing-when-not-to-blend', title: '5. Loops and cuts', note: '135 into 80' },
+  { id: '5-loops-and-when-not-to-blend', title: '5. Loops and cuts', note: '135 into 80' },
   { id: '6-picking-the-next-song', title: '6. Picking the next song', note: 'the cheap win' },
-  { id: 'whats-still-wrong', title: "What's still wrong", note: 'nobody has listened blind' },
+  { id: '7-the-two-bits-i-didnt-trust', title: "7. The bits I didn't trust", note: 'keys were 21% right' },
+  { id: 'whats-still-wrong', title: "What's still wrong", note: 'real drummers, stems' },
 ]} />
 
 # Counting to four
 
-I've been building an iPhone music player for venues. Bars, restaurants, hotels. The kind of place where music plays all day and it's nobody's job to stand next to it.
+I've been building an iPhone music player for venues (bars, restaurants, hotels - anywhere music plays all day and nobody's standing next to it).
 
-Someone else picks the playlists. The app just has to play them without anyone noticing the joins.
+Someone else picks the playlists, so the app's whole job is the joins. My first prompt asked for "great crossfade" and I got one. Then I spent about a week asking Claude if it could be better.
 
-My first prompt asked for "great crossfade", and I got one. Then I spent about a week asking Claude if it could be better. This is how that went, with my prompts left exactly as I typed them (sorry).
+This is how that went. The prompts are exactly as I typed them (sorry).
 
 ## Where it got to
 
-<Mix id="ethernight-club-werq-full" title="Where it got to" caption="Hit play. The shaded part is where both songs are playing, and the ticks are the beats they share." />
+<Mix id="ethernight-club-werq-full" title="Where it got to" caption="Hit play. The shaded bit is where both songs are playing, and the ticks are the beats they share." />
 
-Ethernight Club is 117 BPM and Werq is 125. The app stretches them until they agree, glides from one tempo to the other, lines up the bars, and swaps the bass over halfway through.
+That's Ethernight Club at 117 BPM going into Werq at 125. The app stretches both until they agree, lines up the bars and swaps the bass over halfway through. All on the phone, no server.
 
-All of that happens on the phone. No server.
+The music is royalty free stuff by [Kevin MacLeod](https://incompetech.com), because the real catalogue isn't mine to post. The mixing is the app's actual code, run on my Mac.
 
-A note on the music. Every clip here is the app's actual mixing code, run on my Mac over royalty free tracks by [Kevin MacLeod](https://incompetech.com), because the real catalogue isn't mine to post. We picked pairs where you can hear the thing I'm talking about. The misses are [at the bottom](#whats-still-wrong).
-
-{/* TODO Ben: I can't hear these, I can only measure them. Have a listen before this is merged and tell me if any of them make you wince. */}
+I've had a listen and it's good!
 
 ## How we got there
 
@@ -47,83 +46,67 @@ A note on the music. Every clip here is the app's actual mixing code, run on my 
 
 > have great crossfade
 
-This is what every music app does. One song fades down over five seconds while the next fades up.
+What every music app does. One song fades down over five seconds while the next fades up.
 
-<Mix id="ethernight-club-werq-plain" title="Plain five second crossfade" caption="Same two songs. The drums stop three seconds before the fade even starts, then Werq arrives at a different tempo." />
+<Mix id="ethernight-club-werq-plain" title="Plain five second crossfade" caption="Same two songs. The drums stop three seconds before the fade starts, then Werq turns up at a different tempo." />
 
-It's fine. But songs wind down at the end, so the fade lands on the least interesting few seconds of both. In a venue that's a little dip in the room every three or four minutes.
+It's fine. But songs wind down at the end, so you're fading across the most boring five seconds of both.
 
 ### 2. Matching the beat
 
 > can we please ahve setitings option for advanced crossfade and make a state of th art crossfade for songs - seamless, beat match if possibloe super smart sounding great - all on drvice
 
-So now the phone listens to each song before it plays. It finds the tempo, every beat, the bars, the key, how loud it is, and whether someone's singing (Apple's sound classifier does that last one). Then it plans the mix, renders it ahead of time, and plays song, mix, song as one unbroken stream.
+So now the phone listens to each song before it plays - tempo, beats, bars, key, loudness, and whether anyone's singing (Apple's sound classifier does that bit). Then it plans the mix and renders it ahead of time.
 
-If both songs hold a steady tempo within about 8% of each other, it stretches them to match. Half and double time count too, so a 69 BPM song can sit under a 138 one.
-
-Two basslines at once is mud, so the bass doesn't fade. It swaps, over a single beat.
-
-Then I got greedy.
+If two songs are within about 8% of each other it stretches them to match. Half and double time count, so 69 BPM can sit under 138. And two basslines at once is mud, so the bass swaps over a single beat instead of fading.
 
 > can you do like eq fading low mids highs etc and low/high pas fades?
 
 > try and use these only when it will sound nice - maybe try a reverb fade too
 
-So there's an EQ mix, a filter sweep and a reverb tail, and an Auto setting that chooses between them. A filter sweep hides two keys that clash, but it makes a singer sound like a phone call, so it only gets used when nobody's singing. Reverb is for a song that would otherwise just stop.
+That got it an EQ mix, a filter sweep and a reverb tail, plus an Auto setting that picks between them. On the first 24 test pairs Auto went with a plain fade 14 times, which I was weirdly happy about.
 
-On the first 24 test pairs, Auto went with a plain fade 14 times. I like that. Effects are for when they help.
-
-<Mix id="ethernight-club-werq-ends" title="Beatmatched, working back from the end" caption="Roughly where this step got to: today's build with the cue point picking switched off. It measures back from the end of the song, so the mix starts two bars into a phrase." />
+<Mix id="ethernight-club-werq-ends" title="Beatmatched, working back from the end" caption="Roughly where this step got to (today's build with the cue points switched off). It measures back from the end of the song, so the mix starts two bars into a phrase." />
 
 ### 3. Counting to four
 
 > see if we can improve beatmatchign it still drifts sometimes
 
-It did. Drift is when two kicks start out together and slowly turn into a gallop.
+Two things were wrong.
 
-Claude found two things.
+Stretching a song smears its drums a bit, enough to move each hit around by ~5 ms. So the stretcher now splits a song into drums and notes, puts every drum hit exactly where it should land, and only stretches what's in between. That got it to about 1 ms.
 
-The first was the stretching. Changing a song's speed smears its drums a little, and the smear was moving each hit around by about 5 ms. So the stretcher now splits every song into drums and notes, puts each drum hit exactly where it should land, and only stretches the notes in between. That got it down to about 1 ms.
+The second one is more embarrassing. We checked the beat finder Claude had written by hand against [Beat This!](https://github.com/CPJKU/beat_this), a neural beat tracker from ISMIR 2024. On where the beats are, they agreed 95 to 100% of the time. On where the bar starts, for ten of the 24 test songs they basically never agreed.
 
-The second was more embarrassing. We checked the beat finder Claude had written by hand against [Beat This!](https://github.com/CPJKU/beat_this), a neural beat tracker from ISMIR 2024. On where the beats are, they agreed 95 to 100% of the time on nearly every steady song. On where the bar starts, they agreed basically never on ten of the 24 test songs.
-
-It could find the beat. It couldn't count to four.
-
-So two songs would be perfectly in time, with the "one" of the new song landing somewhere in the middle of the old song's bar. Here's that mistake recreated. It's the mix from the top with Werq one beat out:
+So it could find the beat, it just couldn't count to four. Two songs would be perfectly in time with the "one" of the new song landing in the middle of the old song's bar. Here's that mistake recreated (the mix from the top with Werq one beat out):
 
 <Mix id="ethernight-club-werq-offbar" title="Right beat, wrong bar" caption="Recreated, not a recording of the old build. Every beat lines up and the bars don't." />
 
-The fix was to run Beat This! itself on the phone. The small version is about two million parameters and 4.4 MB, and it gets through 30 seconds of music in about 0.15 seconds on a laptop CPU.
+The fix was running Beat This! itself on the phone. The small version is ~2 million parameters and 4.4 MB, and gets through 30 seconds of music in about 0.15 s on a laptop CPU.
 
-It wasn't a drop-in. The spectrogram has to be worked out in Swift first, because inside the model it overflows half precision. The Neural Engine compiler hung on it on my Mac, so it runs on the CPU. And its beats come out a constant 30 ms late, which made steady songs look unsteady until we took the lag off.
-
-After that a second pass nudges each beat onto the actual drum hit, to about a millisecond.
+It wasn't a drop-in though. The spectrogram has to be worked out in Swift (inside the model it overflows half precision), the Neural Engine compiler hung on it so it runs on the CPU, and its beats come out a constant 30 ms late. A second pass then nudges each beat onto the actual drum hit.
 
 ### 4. Not starting from 0:00
 
 > also do a pass on the crossfade to be even more seamless like professional dj - even add like beat looping etc - doesnt have to start from 0:0 if theres a better point to cut in or out from
 
-A DJ doesn't play the whole record. They leave while it's still going, and bring the next one in where it gets good.
+The app now scores every beat for how much the music changes there (a new section, a drop, the drums coming in). Then it's allowed to leave a song up to 32 seconds early and join the next one that far in, if there's a better phrase to do it on.
 
-So the app scores every beat for how much the music changes there. A new section, a drop, the drums coming in. Then it's allowed to leave a song up to 32 seconds early (or a fifth of the song, if that's shorter) and join the next one the same distance in, if there's a better phrase to do it on.
+That's the clip from the top:
 
-That's the clip at the top. Here it is again:
+<Mix id="ethernight-club-werq-full" title="Leaving on the phrase" caption="Ethernight Club has a little break near the end. This starts the mix right as the drums come back, two bars earlier than the one in step 2." />
 
-<Mix id="ethernight-club-werq-full" title="Leaving on the phrase" caption="Ethernight Club has a little break near the end. This version starts the mix exactly as the drums come back, two bars earlier than the one in step 2." />
+### 5. Loops, and when not to blend
 
-Two bars doesn't sound like much. But one mix starts when the song does something, and the other starts when a timer goes off.
+Sometimes the good bit of a song isn't long enough to mix over. A DJ would loop it, so this does too - 4 or 8 beats going round until the other song is ready.
 
-### 5. Loops, and knowing when not to blend
+<Mix id="brain-dance-voxel-revolution-full" title="Holding a loop" caption="The bars along the top are the same four beats of Voxel Revolution going round five times while Brain Dance plays out." />
 
-Sometimes the good bit of a song isn't long enough to mix over. A DJ would loop it. So does this. It holds 4 or 8 beats going round until the other song is ready.
-
-<Mix id="latin-industries-raving-energy-full" title="Holding a loop" caption="Both songs at 122 BPM. The bars along the top are the same eight beats of Raving Energy going round three times while Latin Industries plays out." />
-
-And sometimes two songs shouldn't be blended at all. 135 BPM into 80 can't be stretched to meet without one of them sounding ill.
+And some pairs shouldn't be blended at all. 135 BPM into 80 can't be stretched to meet without one of them sounding ill.
 
 <Mix id="getting-it-done-too-cool-plain" title="135 into 80, plain crossfade" caption="Getting it Done is already winding down when the fade starts." />
 
-So for a big tempo change it cuts instead. The last bar of the old song gets chopped into a roll (one beat twice, a half beat twice, a quarter beat four times) and the new song lands on the one.
+So for a big tempo jump it cuts. The last bar gets chopped into a roll (one beat twice, a half beat twice, a quarter beat four times) and the new song lands on the one.
 
 <Mix id="getting-it-done-too-cool-full" title="135 into 80, loop roll" caption="The line is where Too Cool takes over. It leaves Getting it Done nine seconds early and brings Too Cool in twelve seconds into itself." />
 
@@ -131,40 +114,53 @@ So for a big tempo change it cuts instead. The last bar of the old song gets cho
 
 > any further state of the art ways we can improve cross fading? i want to be industry leading - seamless - better ai models? etc
 
-Claude came back with a list. Stem separation. A model that understands song structure. Better key detection. And, second on the list, the least exciting one: pick a better next song.
+Claude came back with a list - stem separation, a model that understands song structure, better key detection. And second on the list, the least exciting one... pick a better next song.
 
 > lets start by picking better next random songs
 
-Which is obvious once you say it. The fade isn't a DJ's main skill. What they play next is. If the next song is 55 BPM away, no amount of cleverness makes that a blend.
-
-It's still a shuffle. Every song plays once a round, in a random order. But each time, the app looks at the next eight songs in that order and plays the one that follows best from what's on now - by tempo, by energy, and by how alike the two sound. (The sound part is 16 numbers per song, from a tagging model we'd already run over the whole catalogue. About 7 MB for all of it.)
+It's still a shuffle, every song plays once a round. But each time, the app looks at the next eight songs in the random order and plays whichever follows best from what's on now, going by tempo, energy and how alike the two sound. (The sound part is 16 numbers per song from a tagging model we'd already run over the catalogue. ~7 MB for all of it.)
 
 Here it is on the 25 royalty free songs we tested with:
 
 <ShuffleDemo caption="Each dot is a song at its tempo, in the order it plays. A solid line is a change that's close enough to beatmatch (half and double time count). The averages are over 2,000 shuffles each." />
 
-On 168 real playlists it took the changes within beatmatching reach from 72% to 91%. The worst playlist went from 6% to 62%. Big jumps in energy dropped from 15% of changes to under 5%.
+On 168 real playlists, the changes close enough to beatmatch went from 72% to 91%, and the worst playlist went from 6% to 62%.
 
-There was one good bug. Songs that fit nothing kept getting passed over, so the odd one out ended up dead last 11% of the time (by chance it'd be under 1%). Now each song is judged against the best it could hope for in that playlist, and the weird ones take their turn like everyone else.
+One good bug - songs that fit nothing kept getting passed over, so the odd one out ended up dead last 11% of the time (by chance it'd be under 1%). Now each song is judged against the best it could hope for in that playlist.
 
-The annoying part is that this was an afternoon, and I think it did more than the week before it.
+This was an afternoon, and I think it did more than the week before it. Bit annoying.
+
+### 7. The two bits I didn't trust
+
+The first draft of this post ended by admitting two things. Some mixes measured way out of time (one by 227 ms), and I didn't trust the keys.
+
+> please actually work to fix
+
+The misses turned out to be the measuring. We'd been timing the boom of each kick drum, and one song's kick can take ~20 ms longer to swell than another's.
+
+Time the sharp part of the hits instead (hi-hats, mostly) and across all 108 beatmatched pairings of the test songs they land about 2 ms apart, and never more than 12. The 227 ms one reads 0. (To check the new ruler, we slid a song against a copy of itself by a known amount and it read the amount back.)
+
+So nothing in the mixing changed for that one, just the ruler. And when a song has no crisp drums I still can't measure it at all.
+
+The keys were worse than I thought. We ran the key finder over 604 dance tracks with known keys ([GiantSteps](https://github.com/GiantSteps/giantsteps-key-dataset)) and it got 21% right. It said A minor for half of them.
+
+The new one picks the peaks out of a much finer spectrum, works out how far off concert pitch each recording is, and matches the notes against patterns learned from 1,344 other tracks. All up it's 48 numbers. It gets 59% right, or 79% if you count the near misses that mix the same (a fifth out, or the relative major/minor). On 334 clips of pop, rock, reggae and so on it's 61% and 76%, though it's pretty bad at jazz. [The best published network](https://arxiv.org/abs/1808.05340) gets 68% on the dance tracks, so there's more to get.
+
+It's still wrong a fair bit, so it gives odds now instead of an answer, and the app only changes a mix when it's pretty sure two songs clash. When it says that, it's right 95% of the time. (Any two dance tracks clash about four times in five, so that's less impressive than it sounds. The old one managed 83%.)
+
+The loop clip in step 5 is the new finder at work. It reckons those two are a semitone apart (F minor into F# minor), which is about as bad as it gets. The old one did a straight blend. Now it sweeps a filter across the join and holds one bar of the new song, so there's less of it to clash with.
 
 ## What's still wrong
 
-Nearly every number in this post is code measuring code. The honest test is a blind listen, against a human and against Apple Music's AutoMix, and I haven't done it.
-
-{/* TODO Ben: where have you actually listened to this (phone, a venue, the car?) and what did you think? A line or two here would be the most useful thing in the post. */}
-
-- **It still misses.** We rendered 16 beatmatched pairs while picking clips for this post. Twelve had the two rhythms within 6 ms of each other. Two were about 15 ms out, one was 38, and one was 227, which isn't beatmatching, it's two songs playing at once. I don't know yet whether that mix is wrong or the measuring is.
-- **Real drummers.** Beats only get matched when both songs hold a steady tempo in 4/4. Anything played by people who speed up in the chorus gets a plain blend. That's a lot of good music.
-- **Keys.** It knows enough about key to dodge the obvious clashes. It's the part I trust least.
-- **Stems.** The proper way to do this now is to pull each song apart into drums, bass, vocals and the rest, and mix those separately. That's a much bigger model than a phone wants to run on every song.
-- **Everything on this page is instrumental.** Vocals are where a bad mix really shows, and I couldn't demo that here.
+- Real drummers. Beats only get matched when both songs hold a steady tempo in 4/4, so anything played by people who speed up in the chorus gets a plain blend. That's a lot of good music.
+- Keys only change how two songs get mixed. They don't help pick the next song yet, which is where a DJ uses them most.
+- Stems. The proper way to do this now is to pull each song apart into drums, bass, vocals and the rest and mix those separately. That's a much bigger model than a phone wants to run on every song.
+- Everything on this page is instrumental. Vocals are where a bad mix really shows, and I couldn't demo that here.
 
 ## Credits
 
-Music by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The clips use "Ethernight Club", "Werq", "Latin Industries", "Raving Energy", "Getting it Done" and "Too Cool", mixed into each other by the app. The beat tracker is [Beat This!](https://github.com/CPJKU/beat_this) from CPJKU, under the MIT licence.
+Music by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The clips use "Ethernight Club", "Werq", "Brain Dance", "Voxel Revolution", "Getting it Done" and "Too Cool", mixed into each other by the app. The beat tracker is [Beat This!](https://github.com/CPJKU/beat_this) from CPJKU, under the MIT licence. The key finder learned from the [GiantSteps MTG key dataset](https://github.com/GiantSteps/giantsteps-mtg-key-dataset) and was tested on the [GiantSteps key dataset](https://github.com/GiantSteps/giantsteps-key-dataset) and [GTZAN](https://github.com/alexanderlerch/gtzan_key).
 
-Claude Opus 5.6 wrote the mixing and Fable 5.2 wrote the shuffle. I mostly typed badly and complained.
+Claude Opus 5.6 wrote the mixing, and Fable 5.2 wrote the shuffle and the key finder. I mostly typed badly and complained.
 
 \- Ben
