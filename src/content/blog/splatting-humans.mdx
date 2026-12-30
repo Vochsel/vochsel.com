@@ -20,6 +20,7 @@ import { Splat, Video, Figure, Row, Journey } from '../../components/Splat'
   { id: '5-close-ups-stitched-together', title: '5. Close-ups', note: 'more detail, some ghosting' },
   { id: 'two-more-start-to-finish', title: 'Two new people', note: 'the whole pipeline' },
   { id: 'portraits', title: 'December update', note: 'mohawk and curls' },
+  { id: 'other-peoples-results', title: "Other people's results", note: 'OpenPersonGS, on one 3090' },
   { id: 'where-i-got-to', title: 'Where I got to', note: 'not solved yet' },
 ]} />
 
@@ -31,7 +32,7 @@ One image of a person in. A 3D Gaussian splat you can spin around out. The code'
 
 The best ones (plus a hug, a toon, a yeti and a jelly from after this post) are in the [splat gallery](/splats).
 
-December update — [two new portraits](#portraits). I got the faces sharper and then spent ages trying to work out why I liked them less.
+December update — [two new portraits](#portraits). I got the faces sharper and then spent ages trying to work out why I liked them less. Also added [someone else's go at it](#other-peoples-results), which gets around a few of the things I got stuck on.
 
 ## Results
 
@@ -223,6 +224,24 @@ I tried doing the same thing with two extra angles from Nano Banana, then seven.
 The bit I really miss is the way the light slides across someone’s cheek as you move. These two splats store a fixed colour per Gaussian. Turning the camera changes which ones you see. There’s no instruction in the file for how shiny that bit of cheek should look from here.
 
 Which got me wondering. If a video model can already imagine the whole way round someone, can I get the 3D out of it before it turns it all back into pixels?
+
+## Other people's results
+
+*30 December 2026*
+
+Ian ([@justianbuilds](https://x.com/justianbuilds/status/2135929586685018545)) has been going at the same problem and open sourced it as [OpenPersonGS](https://github.com/justianbuilds/OpenPersonGS). One generated photo in, 1.63M splats out, all on a single RTX 3090.
+
+<Video src="/blog/splat-people/media/7-openpersongs-orbit.mp4" caption={<>Left: the input image. Right: the splat. By <a href="https://github.com/justianbuilds/OpenPersonGS">Ian / OpenPersonGS</a>.</>} />
+
+Ian went the opposite way to me on the orbit. I needed an orbit LoRA to stop people turning on the spot. Ian tried orbit LoRAs, found the focal length wobbled, and went with turning on the spot (camera locked off, MiniMax's H3 spins the person like a product on a turntable).
+
+People still fidget though. The first splat had shredded legs, because the ankles drifted about 20 pixels through the spin. The fix is tracking each leg and warping the frames back into line before adding any detail, which gets it down to about 5.
+
+<Figure src="/blog/splat-people/media/7-openpersongs-legs.jpg" alt="Four views of a splat's legs with one calf sliced into ragged bands, next to a clean version after the fix" caption="Before and after straightening the legs out. Also Ian's." />
+
+After that it's one body part at a time (face, ponytail, wrists, straps), with everything that already looks good frozen. The satin top also stores colour that changes with the angle you look from, which is the thing I was missing on the cheeks above. It's only on the clothes though, the skin stays fixed.
+
+It's not one command like mine. You bring your own video model and matting, a coding agent works through the stages, and Ian says it ate a whole week of Codex quota. The repo only shows one person in a fairly neutral pose, the numbers are Ian's own, and I haven't run it myself yet.
 
 ## Try it
 
