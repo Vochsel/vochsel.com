@@ -24,7 +24,7 @@ for (const name of readdirSync(media).sort()) {
   const file = join(media, name)
   const key = prefix + name
   const url = host + '/' + key
-  const attachment = name === 'meadow-linkedin-share.mp4' || name.endsWith('.html')
+  const attachment = name === 'meadow-linkedin-share.mp4' || name.endsWith('.html') || name.endsWith('-hq.mp4')
   const headers = () => request(url, '-I', '-H', 'Origin: https://www.vochsel.com').toString()
   let info = headers()
   if (/^HTTP\/\S+ 404/.test(info)) {

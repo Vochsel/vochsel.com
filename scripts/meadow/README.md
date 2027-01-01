@@ -8,12 +8,12 @@ and [motion viewer](../../src/motion/README.md). The custom domain list was empt
 at publication. The bucket allows GET and HEAD from both site domains and
 `http://localhost:4173` and `http://localhost:5173`.
 
-The blog post shows the film and offers both downloads. The standalone
+The post shows the film and four turntables. Each video has a separate download. The standalone
 viewer at `public/blog/walking-into-a-photo/meadow.html` stays available at its
 original URL for existing links. It loads the baked lighting or the 3D point
 data from R2 on demand.
 The self-contained download is a separate HTML file in R2 containing both
-renderers and their data. The two downloads use `Content-Disposition: attachment`
+renderers and their data. The downloads use `Content-Disposition: attachment`
 so browser downloads work across origins. The MP4s, photos, article illustrations,
 preview covers and 3D data are stored in R2. Keep the old media URLs in
 `vercel.json` working when changing keys.
@@ -43,6 +43,22 @@ For a change limited to viewer controls, `--online --reuse-bake` can reuse
 the existing lighting and 3D survey. Rebuild the samples after geometry,
 lighting or lens changes.
 
+## Refresh the turntables
+
+Run from the site root with FFmpeg and FFprobe installed. The renderer saves
+four silent 12-second loops and posters under `$MEADOW_DIR/turntables/`.
+The staging script checks the originals and makes smaller inline copies.
+Both versions are 720 × 720 at 30 fps.
+
+```sh
+(cd ../wurld/web && npm run meadow:turntables)
+node scripts/meadow/turntables.mjs
+```
+
+To publish only these files, pass `turn-{trees,barn,grass,mountains}.{jpg,mp4}`
+and `turn-{trees,barn,grass,mountains}-hq.mp4` to the publisher in Bash or Zsh.
+The `-hq.mp4` files are the original downloads.
+
 ## Publish and check
 
 Use the signed-in Wrangler CLI with access to the site's bucket. Set
@@ -63,7 +79,9 @@ article metadata, viewer resource URLs, preparation script and redirects
 together when bumping the prefix.
 
 In Chrome, check the film's 720p and 1080p switch mid-playback, both downloads,
-the six comparisons and jumps in the archive. The post should load no 3D
+the six comparisons and jumps in the archive. Check each turntable loops in
+view and pauses out of view. With reduced motion enabled, check the player
+waits for a tap. Test all four MP4 downloads. The post should load no 3D
 viewer or scene data. Test the standalone viewer separately with hardware
 acceleration enabled and disabled.
 Append `?cpu=1` to the viewer URL to force the CPU renderer. Open the downloaded

@@ -10,9 +10,9 @@ const muted = 'text-gray-600 dark:text-gray-400'
 const tab = 'min-h-11 border-b-2 border-transparent px-1 text-sm text-gray-500 hover:text-gray-900 focus-visible:outline-offset-2 aria-pressed:border-current aria-pressed:font-medium aria-pressed:text-gray-950 dark:text-gray-400 dark:hover:text-gray-100 dark:aria-pressed:text-white'
 const control = 'inline-flex min-h-10 items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium hover:bg-gray-100 focus-visible:outline-offset-2 disabled:opacity-40 dark:hover:bg-gray-800'
 
-function Download({ href, children }: { href: string; children: string }) {
+function Download({ href, label, children }: { href: string; label?: string; children: string }) {
   return (
-    <a href={href} download className="flex min-h-10 items-center gap-2 underline decoration-gray-300 underline-offset-4 dark:decoration-gray-600">
+    <a href={href} download aria-label={label} className="flex min-h-10 shrink-0 items-center gap-2 underline decoration-gray-300 underline-offset-4 dark:decoration-gray-600">
       <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M10 2v11m-4-4 4 4 4-4M2.5 13v4h15v-4" />
       </svg>
@@ -21,11 +21,8 @@ function Download({ href, children }: { href: string; children: string }) {
   )
 }
 
-export function MeadowPlayer() {
+function useVisiblePlayback() {
   const player = useRef<HTMLVideoElement>(null)
-  const [hq, setHq] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const [stalled, setStalled] = useState(false)
   const resume = useRef(false)
   const restore = useRef<number | null>(null)
 
@@ -40,6 +37,7 @@ export function MeadowPlayer() {
     }
     const onPlay = () => { resume.current = true }
     const onMotion = () => { if (reduced.matches) video.pause() }
+    if (!('IntersectionObserver' in window)) return
     const watch = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= 0.45
       if (!visible) video.pause()
@@ -56,6 +54,15 @@ export function MeadowPlayer() {
       video.removeEventListener('play', onPlay)
     }
   }, [])
+
+  return { player, resume, restore }
+}
+
+export function MeadowPlayer() {
+  const { player, resume, restore } = useVisiblePlayback()
+  const [hq, setHq] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [stalled, setStalled] = useState(false)
 
   function changePrint(retry = false) {
     const video = player.current!
@@ -114,6 +121,50 @@ export function MeadowPlayer() {
         <Download href={portable}>Download 3D scene · HTML · 34 MB</Download>
       </div>
     </figure>
+  )
+}
+
+const turntables = [
+  { subject: 'trees', title: 'Spruce, beech and birch', size: 11 },
+  { subject: 'barn', title: 'Hay barn', size: 4 },
+  { subject: 'grass', title: 'Grass and wildflowers', size: 11 },
+  { subject: 'mountains', title: 'Limestone ridge', size: 4 },
+]
+
+function Turntable({ subject, title, size }: typeof turntables[number]) {
+  const { player } = useVisiblePlayback()
+  const stem = path + 'turn-' + subject
+  return (
+    <figure className="min-w-0">
+      <video
+        ref={player} className="site-media aspect-square w-full" width={720} height={720}
+        src={stem + '.mp4'} poster={stem + '.jpg'} aria-label={title + ', 12-second turntable'}
+        muted loop playsInline controls preload="none"
+      >
+        <a href={stem + '.mp4'}>Watch the turntable</a>
+      </video>
+      <figcaption className={'mt-1 flex items-center justify-between gap-3 text-sm ' + muted}>
+        <span>{title}</span>
+        <Download href={stem + '-hq.mp4'} label={'Download ' + title + ' as a 720 × 720 MP4'}>
+          {'MP4 · ' + size + ' MB'}
+        </Download>
+      </figcaption>
+    </figure>
+  )
+}
+
+export function MeadowTurntables() {
+  // The article loads after the browser has tried to follow the fragment.
+  useEffect(() => {
+    if (location.hash === '#turntables') {
+      document.getElementById('turntables')?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [])
+
+  return (
+    <div className="not-prose my-7 grid gap-4 sm:grid-cols-2">
+      {turntables.map(item => <Turntable key={item.subject} {...item} />)}
+    </div>
   )
 }
 

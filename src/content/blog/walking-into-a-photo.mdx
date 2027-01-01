@@ -8,7 +8,7 @@ thumbnail: https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into
 ---
 
 import { Figure, Journey, Row } from '../../components/Splat'
-import { MeadowPlayer, MeadowCompare, MeadowChecks } from '../../components/Meadow'
+import { MeadowPlayer, MeadowCompare, MeadowChecks, MeadowTurntables } from '../../components/Meadow'
 import MeadowPrompts from '../../components/MeadowPrompts'
 
 <Journey steps={[
@@ -17,7 +17,7 @@ import MeadowPrompts from '../../components/MeadowPrompts'
   { id: '121-goes-at-it', title: '121 goes at it', note: 'scrub through the build' },
   { id: 'the-wrong-trees', title: 'The wrong trees' },
   { id: 'a-bit-too-sharp', title: 'A bit too sharp', note: 'light, glass and grunge' },
-  { id: 'walking-into-it', title: 'Walking into it' },
+  { id: 'turntables', title: 'Turntables', note: 'four 12-second loops' },
   { id: 'what-i-actually-typed', title: 'What I actually typed', note: 'the prompts in order' },
 ]} />
 
@@ -89,28 +89,18 @@ The camera got a bit of barrel distortion, a tiny separation between the colours
 
 I had to make a faster version for the download. At the original camera position the full scene draws about 188 million triangles. A lot of those are repeats of the same few plants. In the quick version a bunch of leaves can share a fold and the trees outside the shot get skipped. Once the camera stops, the full renderer can afford to draw all that detail again and sample the view eight times through the lens.
 
-## Walking into it
+## Turntables
 
-My first camera move felt like flying. I wanted it to feel like I was walking along holding my phone.
+The patch of grass is 1.1 metres across. The slice of mountain is 1.1 kilometres across.
 
-There's a little dip on each footfall, a slower sway from side to side and a separate wobble from my wrists. As I turn towards the rock I lift the phone and switch to a longer lens.
+<MeadowTurntables />
 
-The coloured lines follow the ground, roofs and ridges. The big hills have far too many triangles to see individually at that distance, so the wireframe skips rows of vertices.
-
-The walk takes 15½ seconds. The other 14½ seconds of the film happen while the camera is stopped right where the photograph was taken. That turned out to be quite handy. When I changed my mind about where the prompt should go, we could cut the middle again and keep both ends of the walk.
-
-I'd originally asked for 4K. At some point I was waiting for the render, looking at a blank WebGL window in Chrome and wondering how much longer this was going to take. I stopped it. The film I ended up wanting was 30 seconds at 1080p for LinkedIn.
-
-The downloadable HTML has a second way of drawing the meadow for browsers that can't start WebGL. I measured the distance and colour of the surfaces I could see from ten different positions, including a couple looking down at the grass where my feet would be. The CPU can draw those points through the same camera. You can spot gaps if you look too far round the side of things.
+Six seconds into the mountain clip you're looking at a slope we had to make up. The photo stops at the ridge.
 
 ## What I actually typed
 
 Here's the steering in order, including the false starts and some fairly ordinary spelling. I've described the attachments and left out the file housekeeping.
 
 <MeadowPrompts />
-
-I can tell you where the nails are on the back of my shed.
-
-I couldn't tell you if the real one even has a door round there.
 
 \- Ben
