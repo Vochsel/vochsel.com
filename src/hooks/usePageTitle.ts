@@ -28,7 +28,7 @@ function setPageMeta(title: string, options: PageMetaOptions = {}, path = '/') {
   const fullTitle = title === DEFAULT_TITLE ? title : `${title} | ${SITE_NAME}`
   const description = options.description ?? DEFAULT_DESCRIPTION
   const canonicalUrl = `${SITE_URL}${path === '/' ? '/' : path.replace(/\/$/, '')}`
-  const imageUrl = `${SITE_URL}${options.image ?? ogImageFor(path)}`
+  const imageUrl = new URL(options.image ?? ogImageFor(path), SITE_URL).href
 
   document.title = fullTitle
   setMeta('meta[name="description"]', 'name', 'description', description)

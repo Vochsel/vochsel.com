@@ -214,7 +214,8 @@ export function Journey({ steps }: { steps: { id: string; title: string; note?: 
       for (let i = 0; i < steps.length; i++) {
         if (tops[i] <= line) p = i + Math.min(1, Math.max(0, (line - tops[i]) / Math.max(1, tops[i + 1] - tops[i])))
       }
-      setProgress(p)
+      // A short last section can run out of scroll room before it reaches the reading line.
+      setProgress(article && article.bottom <= window.innerHeight ? steps.length : p)
       setShow(tops[0] < window.innerHeight * 0.9)
     }
     onScroll()
@@ -235,7 +236,7 @@ export function Journey({ steps }: { steps: { id: string; title: string; note?: 
     setFill(dot(i) + (progress - i) * (dot(i + 1) - dot(i)))
   }, [progress, show])
 
-  const at = Math.floor(progress)
+  const at = Math.min(Math.floor(progress), steps.length - 1)
   return createPortal(
     <nav
       aria-label="The journey"
@@ -259,9 +260,11 @@ export function Journey({ steps }: { steps: { id: string; title: string; note?: 
             />
             <a
               href={`#${step.id}`}
+              aria-current={i === at ? 'location' : undefined}
               onClick={(e) => {
                 e.preventDefault()
-                document.getElementById(step.id)?.scrollIntoView({ behavior: 'smooth' })
+                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                document.getElementById(step.id)?.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth' })
                 history.replaceState(null, '', `#${step.id}`)
               }}
               className={`block text-sm leading-snug transition-colors ${

@@ -1,79 +1,119 @@
 ---
 title: "How good can Astra make 3D fashion from an image?"
 date: "2026-12-30"
-excerpt: I took one product photo from a Gucci store and had Opus 5.6 rebuild the outfit in 3D, as 21 pattern pieces that a cloth sim sews back together. Not 100% happy with it, but the clothes do come apart.
+excerpt: I started with a 636 × 1546 Gucci photo and ended up with 21 pattern pieces. One of the most useful clues for Astra 6.3 was a fabric code on two different product pages.
 visible: true
 image: /blog/unpicking-a-photo/og.jpg
 thumbnail: /blog/unpicking-a-photo/thumb.jpg
 ---
 
-import { Video, Figure, Row } from '../../components/Splat'
+import { Figure, Journey, Row } from '../../components/Splat'
+import GarmentComparison, { StudyFilm } from '../../components/GarmentStudy'
+
+<Journey steps={[
+  { id: 'before-and-after', title: 'Before and after' },
+  { id: 'the-first-go', title: 'The first go', note: 'from a photo to a mesh' },
+  { id: '21-pieces', title: '21 pieces', note: '35 seams and a cloth sim' },
+  { id: 'a-different-body', title: 'A different body', note: 'GNM, glasses and a thumb' },
+  { id: 'looking-up-the-clothes', title: 'Looking up the clothes', note: 'one code, two garments' },
+  { id: 'making-the-textures', title: 'Making the textures', note: 'try moving the light' },
+  { id: 'up-close', title: 'Up close', note: 'eight shots in 30 seconds' },
+  { id: 'where-its-at', title: "Where it's at", note: "what I'm still guessing" },
+]} />
 
 # How good can Astra make 3D fashion from an image?
 
-Something I've been slopping around with over the break: recreating some high end fashion in 3D.
+Something I've been slopping around with over the break is recreating high-end fashion in 3D.
 
-I took one image from a Gucci store, fed it to Opus 5.6, and did some rounds of iteration on it.
+I took one photo from a Gucci store, fed it to Opus 5.6 and asked it to make me the outfit. I wanted to be able to take the clothes off the model, unpick the seams and lay the pieces out flat.
 
-One photo in. A 3D outfit out - one that comes apart into 21 pattern pieces and sews itself back together.
+I got that working. Then I spent a surprising amount of time looking at his thumbnail.
 
-<Video src="/blog/unpicking-a-photo/film.mp4" caption="The photo, the 3D version, then the whole thing unpicked and resewn." />
+## Before and after
 
-## The photo
+<StudyFilm src="astra-swipe" label="The Gucci photo wipes across to the Astra 6.3 render" caption="The whole outfit on the left, the face on the right. The swipe starts on the original photo and reveals Astra 6.3." />
 
-<Figure src="/blog/unpicking-a-photo/photo-vs-render.jpg" alt="The product photo on the left and the 3D render of the same outfit on the right, in the same pose" caption="Left: the photo, all 636 × 1546 pixels of it. Right: the 3D version, rendered from the same camera." />
+## The first go
 
-It's a good photo to try this on. One outfit, plain backdrop, and enough going on that it's obvious when something's off - a washed jacket, a jacquard scarf, jeans with metal hardware on the pockets, loafers.
+The photo is only 636 × 1546 pixels. You can make out the jacket, the scarf, the flared jeans and the little bits of metal on the pockets. Good luck working out how they're attached.
 
-Side by side it's close. It's not the same. More on that at the end.
+[Nano Banana 3](https://vercel.com/docs/ai-gateway/modalities/image-generation) made 16 reference images for the first pass. Each garment on its own, the scarf laid out flat, close-ups of the fabric and hardware. Anything the camera couldn't see, the image model had to guess.
 
-## How
+[InstantHMR](https://github.com/Naturalpad-studio/InstantHMR) fitted a body to the pose. [Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D) turned the references into rough meshes on an H100 on [Modal](https://modal.com).
 
-The tldr is photo → reference images → a body and some rough 3D → pattern pieces → cloth sim → render.
-
-One photo hides most of an outfit. You never see the back of the jacket, the fingers are in the pockets, and the scarf is wrapped around a neck. So step one is getting an image model to draw what the photo doesn't show. [Nano Banana 3](https://vercel.com/docs/ai-gateway/modalities/image-generation) made 16 reference images - each garment on its own, the scarf laid out flat, close-ups of the fabrics and the hardware.
-
-From there [InstantHMR](https://github.com/Naturalpad-studio/InstantHMR) fits a body to the pose, and [Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D) turns the references into rough meshes on an H100 on [Modal](https://modal.com).
-
-At that point you've basically got a statue. Jacket-shaped mesh, not a jacket.
+At that point you've basically got a statue. How do you get a sleeve off it?
 
 ## 21 pieces
 
-This is the part I like. The clothes are all parametrically created, from garment layouts - flat pattern pieces, like you'd cut out of actual fabric.
+This is the part I like. The clothes are built from flat patterns, like the pieces you'd cut out of actual fabric.
 
-10 for the jacket (foreparts, backs, two-piece sleeves, a collar stand and an elasticated waist). 10 for the jeans (fronts, backs, pockets and their linings). One long strip for the scarf. 21 all up, about 3.1 m² of cloth, with a cut list in millimetres and a DXF you could send to a plotter.
+Ten for the jacket, including the two-piece sleeves, collar stand and elasticated waist. Ten for the jeans, including the pockets and their linings. One long strip for the scarf. About 3.1 m² of cloth all up, with a cut list in millimetres and a DXF you could send to a plotter.
 
-<Figure src="/blog/unpicking-a-photo/pattern.jpg" alt="21 flat pattern pieces laid out on a grey backdrop" caption="All 21. Jacket on the left, jeans in the middle, the scarf down the right-hand edge." />
+<Figure src="/blog/unpicking-a-photo/pattern.jpg" alt="The jacket pieces on the left, the jeans in the middle and one long strip for the scarf on the right" caption="All 21 laid out flat." />
 
-Then it sews them. The pieces get arranged around the body, a cloth sim pulls the 35 seams shut, and gravity and contact do the rest. The jacket alone is about 27,000 particles.
+The pieces get arranged around the body and a cloth sim pulls 35 seams shut. Then gravity and contact do the rest. The jacket alone is about 27,000 particles.
 
-One honest note on the film: the sewing and the drape are simulated. The bit where the clothes fly off and lay themselves out flat is animation.
+<StudyFilm src="film" label="The first reconstruction comes apart into flat patterns and is sewn back together" caption="The original build. I animated the bit where the clothes fly off and lay themselves out flat. The sewing and drape are simulated." />
+
+Partway through the first film I hit my Modal spending limit. Opus went off and wrote a little Metal renderer so it could keep going on my Mac. I hadn't asked it to do that. I ended up using Cycles for the final shots.
+
+## A different body
+
+When I first wrote this I was complaining that my guy was a bit bulky. I said I'd try the new Google body model when I could.
+
+Well, I tried it. For Astra 6.3 I fitted [Google's GNM v4 Head and Body](https://huggingface.co/google/gnm-v4) to the same photo, then fitted the clothes around that. The bits I kept going back to were the slope of the shoulders, where the cuffs finish and how much of each hand disappears into a pocket.
+
+<Figure src="/blog/unpicking-a-photo/photo-vs-render.jpg" alt="The original Gucci photograph and the latest full-length Astra render, side by side in the same pose" caption="Gucci on the left. The new fit on the right. Look at the shoulders and the folds just above the shoes." />
+
+The face is tiny in the original. Up close, I wanted the skin to look less waxy and the glasses to sit properly on his nose. I changed how light scatters through the skin and rebuilt the wraparound lens, right down to the nose rests and the hinges.
+
+And here's the thumbnail. It looked like I'd painted it pink. The nail curved across the thumb but barely at all along it. Worse, there was a second little nail baked into the skin texture beside it.
+
+<Figure src="/blog/unpicking-a-photo/thumbnail-study.jpg" alt="A flat pink nail and a second pale mark on the side of the thumb in the first render, next to the corrected curved nail" caption="Same thumb. I took the extra nail out of the texture, changed the colour of the nail bed and gave the plate a bit more curve. You can see it in the reflection." />
+
+## Looking up the clothes
+
+I found [the same photo on a page selling the scarf](https://item.rakuten.co.jp/celeb-kobe/gu-7681/). From there I went looking for the individual pieces. Two of the product numbers ended in the same code.
+
+Gucci lists both the [jacket](https://www.gucci.com/us/en/pr/men/ready-to-wear-for-men/denim-for-men/denim-tops-for-men/cotton-viscose-denim-jacket-with-horsebit-p-A007GFXDDHM2028) and the [jeans](https://www.gucci.com/us/en/pr/men/ready-to-wear-for-men/denim-for-men/denim-bottoms-for-men/flared-cotton-denim-pants-with-horsebit-p-860844XDDHM2028) as **XDDHM 2028**. I'd given them different fabrics. They're both the same dark brown washed denim, 75% cotton and 25% viscose. So I made one swatch and ran the grain along each pattern piece at the same scale.
+
+The [scarf](https://www.gucci.com/us/en/pr/men/accessories-for-men/scarves-for-men/gucci-horsebit-wool-cashmere-scarf-p-A005HB4GAKX1062) is wool and cashmere jacquard. I could finally see where the lettering sat in relation to the fringe. The two ends have different artwork. I used [this loafer](https://www.gucci.com/us/en/pr/men/shoes-for-men/loafers-moccasins-for-men/mens-loafer-with-horsebit-p-A005GMAAGNT1000) as a guide for the leather, though I'm less sure of the exact shoe.
+
+Drag the line across the collar. That loose ring in the first fit was my best guess from a few dark pixels. The product shots showed me the tabs holding the hardware on.
+
+<GarmentComparison />
+
+## Making the textures
+
+I had Nano Banana 3 make seven more images from the product shots. This time I wanted everything flat, with as little lighting baked in as possible. Three images for the denim, one for each end of the scarf, one for the fuzzy wool surface and one for the grain of the leather.
+
+The fiddly bit was lining them up. If a raised thread in the denim is even a few pixels off the thread in the colour image, it looks like the weave is printed on top.
+
+I ended up with five maps for each material. Along with the colour there's a height map and a normal map for the ridges. Roughness controls how the light spreads across them. Ambient occlusion picks out the little shadows in between. I estimated all of that from the pictures.
+
+[Try moving a light over the denim, scarf and leather.](/blog/unpicking-a-photo/materials.html) Switch between the maps to see what each one does.
 
 ## Up close
 
 <Row>
-  <Figure src="/blog/unpicking-a-photo/hands.jpg" alt="Close-up render of a hand in a jeans pocket, with the jacket cuff and scarf fringe" caption="Cuff, pocket, fringe." />
-  <Figure src="/blog/unpicking-a-photo/loafer.jpg" alt="Close-up render of a leather loafer with a metal horsebit" caption="The loafer." />
+  <Figure src="/blog/unpicking-a-photo/hands.jpg" alt="The new woven fringe falling beside a hand in a jeans pocket with dark linked hardware" caption="The fringe is made of twisted strands." />
+  <Figure src="/blog/unpicking-a-photo/loafer.jpg" alt="Light reflecting off creased black leather below the dark denim hem" caption="The leather catches the light across the toe." />
 </Row>
 
-Rendered in [Blender](https://www.blender.org) Cycles at 4K, on Modal GPUs.
+<StudyFilm src="astra-details" label="The photo wipes to the 3D model, then the portrait fills the screen for eight close-ups" caption="Astra 6.3. After the swipe, the close-ups fill the screen. Pick a detail above to pause on it." />
 
-Partway through I hit my Modal spending limit. Opus's answer was to write its own little Metal renderer so it could keep going on my Mac, which wasn't on my list. The final film went back to Cycles.
+I had him spinning round on the left for the whole film at first. Some of those angles weren't doing him any favours. So now he stands still for the comparison and the close-ups take over the whole frame.
 
-All up it's about 28,000 lines of code, and Opus wrote them.
+That change didn't need another render. I already had the camera move in towards the glasses, 228 frames from [Blender Cycles](https://www.blender.org/features/rendering/) on Modal's L40S GPUs. For the other seven shots I could pan and zoom across the large stills I'd rendered on my Mac. I went back to those originals and cut the 30-second film again on Modal.
 
 ## Where it's at
 
-Didn't get to 100% satisfaction.
+I'm much happier with the fit. I'd still like the jacket to crumple more at the elbows and the jeans to bunch up a bit more over the shoes.
 
-I'm mostly unhappy with the underlying body pose and model. My guy is a bit bulkier than the real one haha. (I might try the new Google GNM Body when it's out.)
+Turning him round did make one thing obvious. The more of his back you see, the less the original photo has to say about it. I can look up the clothes, but I'm still guessing at the body under them, how stiff the cloth is and where those fingers go.
 
-The garment draping leaves a lot to be desired too. The real jacket is soft and creased. Mine's a bit stiff.
+So would those 21 pieces sew into a jacket and jeans that fit someone?
 
-And a lot of it is made up. Everything the camera didn't see is a guess - the back of the jacket, the hidden fingers, the sizing, how stiff the fabric is. The pattern is one estimated size, and the plotter notes literally say to sample it in test cloth before cutting anything.
-
-So would those 21 pieces sew into a jacket that fits someone?
-
-I genuinely don't know.
+I genuinely don't know. Even the plotter notes say to try it in test cloth first.
 
 \- Ben

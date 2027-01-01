@@ -1,0 +1,116 @@
+---
+title: "How good can we recreate an image in 3D?"
+date: "2027-01-01"
+excerpt: I asked Codex to rebuild a meadow in 3D and spent a good chunk of New Year’s Day trying to make a shed look worse.
+visible: true
+image: https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/og.jpg
+thumbnail: https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/thumb.jpg
+---
+
+import { Figure, Journey, Row } from '../../components/Splat'
+import { MeadowPlayer, MeadowCompare, MeadowChecks } from '../../components/Meadow'
+import MeadowPrompts from '../../components/MeadowPrompts'
+
+<Journey steps={[
+  { id: 'the-film', title: 'The film', note: '30 seconds' },
+  { id: 'which-one-is-the-photo', title: 'Which one is the photo?', note: 'drag across the sheds' },
+  { id: '121-goes-at-it', title: '121 goes at it', note: 'scrub through the build' },
+  { id: 'the-wrong-trees', title: 'The wrong trees' },
+  { id: 'a-bit-too-sharp', title: 'A bit too sharp', note: 'light, glass and grunge' },
+  { id: 'walking-into-it', title: 'Walking into it' },
+  { id: 'what-i-actually-typed', title: 'What I actually typed', note: 'the prompts in order' },
+]} />
+
+# How good can we recreate an image in 3D?
+
+The prompt I picked for the video was “Recreate this photograph 1:1, entirely in 3D.”
+
+<MeadowPlayer />
+
+## Which one is the photo?
+
+The one on the left. Drag the line across, then have a look at the sheds.
+
+<MeadowCompare />
+
+The bigger shed is about 150 pixels wide in the original. You can just about make out the individual planks. I ended up with warped boards, split ends, dark patches where the timber meets the ground and little streaks of rust running down from the nails.
+
+<Row>
+  <Figure src="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/barn-100.webp" alt="The larger shed at check 100 with clean rows of tiles and pale planks" caption="Check 100. Before I asked for more grunge." />
+  <Figure src="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/barn.webp" alt="The same view of the shed with stained boards, mottled tiles and tufts at the base" caption="Check 121. Have a look along the bottom of the boards." />
+</Row>
+
+It's quite a lot of effort to go to for a shed you can barely see. I think it still looks a bit new.
+
+## 121 goes at it
+
+I've been working on a procedural 3D project called WURLD. A lot of it's written in Rust. For this one I asked Codex to concentrate on Three.js and TypeScript so I could open the thing in a browser and move around.
+
+I also asked it to save a picture every time it stopped to check its work. Here they all are. You can drag the slider or step through them one at a time.
+
+<MeadowChecks />
+
+The first one is basically a handful of hills. By the second one the sheds are in roughly the right spot. If you download the HTML and open it offline, the code grows the meadow from a fixed set of seeds. The photo's in the edit and the slider above. There's no copy of it in the 3D scene.
+
+The photo is 1688 × 932. Pick a corner of the roof and draw a line from the camera through that pixel. The corner could be anywhere along that line. I can put a little shed close to you or a much bigger one further away and get the same picture.
+
+So the code makes a guess. The camera starts 1.7 metres off the ground. The big shed is about 140 metres away. The rocky bit on the right is nearly three kilometres away. Those are distances in my little world. I've got no idea how far away they are in the real one.
+
+## The wrong trees
+
+At one point I said the trees in the background still looked like cards. Then, in a separate message, “not the mountain ones”.
+
+I meant the row along the back of the field. I'd lumped two completely different problems together by calling both of them the background.
+
+For the ones halfway up a mountain, a little solid crown sticking up over a ridge does a pretty good job. For the ones behind the sheds I wanted to see daylight between the trunks. And if I moved a few metres sideways I wanted to see *different* bits of daylight.
+
+For these two pictures I could go back to the code for an earlier version and move the camera 84 metres up the field. I'd saved the code each time as well as the pictures.
+
+<Row>
+  <Figure src="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/canopy-064.webp" alt="A close view of the dark, compact crowns along the field at check 64" caption="Check 64. See the layers of foliage on the tall one." />
+  <Figure src="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/canopy.webp" alt="The same trees at check 121 with visible limbs and smaller groups of leaves catching the light" caption="Check 121. Same camera. Follow a branch up through the leaves." />
+</Row>
+
+By check 65 those trees had trunks, branches, twigs and folded leaves. Moving the camera sideways was a good way to find out which bits I'd got away with from further back.
+
+## A bit too sharp
+
+After all that asking for more detail, I decided it looked too sharp.
+
+I sent through three crops of the photo. The firs on the hill, the pointy bit of rock and the lighter trees on the right. Zoom in on any of those and there's very little that's actually sharp.
+
+There were two things going on. A leaf with light coming through it looks quite different to a leaf lit from the front. And even with the light right, all those perfectly crisp little edges were giving the game away.
+
+For the light we used measurements from [Grzegorz Wronkowski's overcast field](https://polyhaven.com/a/farmland_overcast). The sky you see is built separately. The clouds drift through the valley and the wind moves the trees, the flowers and the blades of grass.
+
+Some of the light is expensive to work out. For each little shoot the renderer traces 72 paths through the canopy. It saves how much light came back and which direction it came from. Those numbers travel with the branches as they move. That's the bit of path tracing you get to keep in the download. Three.js draws each frame using those measurements.
+
+The camera got a bit of barrel distortion, a tiny separation between the colours and just enough depth of field to take the edge off the hills. I quite like that after all that mucking around growing individual leaves, the next job was to blur them.
+
+I had to make a faster version for the download. At the original camera position the full scene draws about 188 million triangles. A lot of those are repeats of the same few plants. In the quick version a bunch of leaves can share a fold and the trees outside the shot get skipped. Once the camera stops, the full renderer can afford to draw all that detail again and sample the view eight times through the lens.
+
+## Walking into it
+
+My first camera move felt like flying. I wanted it to feel like I was walking along holding my phone.
+
+There's a little dip on each footfall, a slower sway from side to side and a separate wobble from my wrists. As I turn towards the rock I lift the phone and switch to a longer lens.
+
+The coloured lines follow the ground, roofs and ridges. The big hills have far too many triangles to see individually at that distance, so the wireframe skips rows of vertices.
+
+The walk takes 15½ seconds. The other 14½ seconds of the film happen while the camera is stopped right where the photograph was taken. That turned out to be quite handy. When I changed my mind about where the prompt should go, we could cut the middle again and keep both ends of the walk.
+
+I'd originally asked for 4K. At some point I was waiting for the render, looking at a blank WebGL window in Chrome and wondering how much longer this was going to take. I stopped it. The film I ended up wanting was 30 seconds at 1080p for LinkedIn.
+
+The downloadable HTML has a second way of drawing the meadow for browsers that can't start WebGL. I measured the distance and colour of the surfaces I could see from ten different positions, including a couple looking down at the grass where my feet would be. The CPU can draw those points through the same camera. You can spot gaps if you look too far round the side of things.
+
+## What I actually typed
+
+Here's the steering in order, including the false starts and some fairly ordinary spelling. I've described the attachments and left out the file housekeeping.
+
+<MeadowPrompts />
+
+I can tell you where the nails are on the back of my shed.
+
+I couldn't tell you if the real one even has a door round there.
+
+\- Ben
