@@ -12,7 +12,7 @@ import { MeadowPlayer, MeadowCompare, MeadowChecks } from '../../components/Mead
 import MeadowPrompts from '../../components/MeadowPrompts'
 
 <Journey steps={[
-  { id: 'the-film', title: 'The film', note: 'or try the live scene' },
+  { id: 'the-film', title: 'The film', note: '30 seconds' },
   { id: 'which-one-is-the-photo', title: 'Which one is the photo?', note: 'drag across the sheds' },
   { id: '121-goes-at-it', title: '121 goes at it', note: 'scrub through the build' },
   { id: 'the-wrong-trees', title: 'The wrong trees' },
@@ -24,8 +24,6 @@ import MeadowPrompts from '../../components/MeadowPrompts'
 # Can I walk into a photograph?
 
 The prompt I picked for the video was “Recreate this photograph 1:1, entirely in 3D.”
-
-One of my actual instructions to Codex was “the shed needs more grunge too”.
 
 <MeadowPlayer />
 
@@ -73,7 +71,7 @@ For these two pictures I could go back to the code for an earlier version and mo
   <Figure src="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/canopy.webp" alt="The same trees at check 121 with visible limbs and smaller groups of leaves catching the light" caption="Check 121. Same camera. Follow a branch up through the leaves." />
 </Row>
 
-By check 65 those trees had trunks, branches, twigs and folded leaves. In **Live 3D**, pick **Under trees** from the camera menu and drag sideways. It's a good way to find out which bits I got away with from further back.
+By check 65 those trees had trunks, branches, twigs and folded leaves. Moving the camera sideways was a good way to find out which bits I'd got away with from further back.
 
 ## A bit too sharp
 
@@ -89,7 +87,7 @@ Some of the light is expensive to work out. For each little shoot the renderer t
 
 The camera got a bit of barrel distortion, a tiny separation between the colours and just enough depth of field to take the edge off the hills. I quite like that after all that mucking around growing individual leaves, the next job was to blur them.
 
-I had to make a faster version for the web. At the original camera position the full scene draws about 188 million triangles. A lot of those are repeats of the same few plants. In the quick version a bunch of leaves can share a fold and the trees outside the shot get skipped. Turn on **HQ** and stop moving to let it draw all that detail again, sampling the view eight times through the lens.
+I had to make a faster version for the download. At the original camera position the full scene draws about 188 million triangles. A lot of those are repeats of the same few plants. In the quick version a bunch of leaves can share a fold and the trees outside the shot get skipped. Once the camera stops, the full renderer can afford to draw all that detail again and sample the view eight times through the lens.
 
 ## Walking into it
 
@@ -97,17 +95,13 @@ My first camera move felt like flying. I wanted it to feel like I was walking al
 
 There's a little dip on each footfall, a slower sway from side to side and a separate wobble from my wrists. As I turn towards the rock I lift the phone and switch to a longer lens.
 
-The coloured lines follow the ground, roofs and ridges. The big hills have far too many triangles to see individually at that distance, so the wireframe skips rows of vertices. You can hold it there with **Mesh**, or try **Depth** to see how far apart everything is.
+The coloured lines follow the ground, roofs and ridges. The big hills have far too many triangles to see individually at that distance, so the wireframe skips rows of vertices.
 
 The walk takes 15½ seconds. The other 14½ seconds of the film happen while the camera is stopped right where the photograph was taken. That turned out to be quite handy. When I changed my mind about where the prompt should go, we could cut the middle again and keep both ends of the walk.
 
 I'd originally asked for 4K. At some point I was waiting for the render, looking at a blank WebGL window in Chrome and wondering how much longer this was going to take. I stopped it. The film I ended up wanting was 30 seconds at 1080p for LinkedIn.
 
-And then I opened my own post, clicked **Live 3D** and got the movie again. Chrome still wouldn't give me a WebGL context.
-
-So there's a second way of drawing it now. I took the 3D scene and measured the distance and colour of the surfaces I could see from ten different positions. Including a couple looking down at the grass where my feet would be. The browser can project those points through the same camera using the CPU.
-
-You can still walk, drag the camera around and switch on the wireframe. You'll find gaps if you look too far round the side of things. On this version **HQ** draws a denser view of the points. The download has both versions in it.
+The downloadable HTML has a second way of drawing the meadow for browsers that can't start WebGL. I measured the distance and colour of the surfaces I could see from ten different positions, including a couple looking down at the grass where my feet would be. The CPU can draw those points through the same camera. You can spot gaps if you look too far round the side of things.
 
 ## What I actually typed
 

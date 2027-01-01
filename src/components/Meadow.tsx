@@ -4,7 +4,6 @@ import captions from '../data/meadowChecks.json'
 const path = 'https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/'
 const film = path + 'meadow-linkedin-share.mp4'
 const small = path + 'meadow-720.mp4'
-const scene = '/blog/walking-into-a-photo/meadow.html'
 const portable = path + 'meadow.html'
 
 const muted = 'text-gray-600 dark:text-gray-400'
@@ -24,22 +23,14 @@ function Download({ href, children }: { href: string; children: string }) {
 
 export function MeadowPlayer() {
   const player = useRef<HTMLVideoElement>(null)
-  const [live, setLive] = useState(false)
   const [hq, setHq] = useState(false)
   const [failed, setFailed] = useState(false)
   const [stalled, setStalled] = useState(false)
-  const [software, setSoftware] = useState(false)
-  const [rendering, setRendering] = useState<'loading' | 'ready' | 'unavailable'>('loading')
-  const observer = useRef<MutationObserver | null>(null)
   const resume = useRef(false)
   const restore = useRef<number | null>(null)
 
   useEffect(() => {
     const video = player.current!
-    if (live) {
-      video.pause()
-      return
-    }
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const dataSaver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
     let visible = false
@@ -64,7 +55,7 @@ export function MeadowPlayer() {
       video.removeEventListener('pause', rememberPause)
       video.removeEventListener('play', onPlay)
     }
-  }, [live])
+  }, [])
 
   function changePrint(retry = false) {
     const video = player.current!
@@ -86,58 +77,13 @@ export function MeadowPlayer() {
     if (restore.current === null) return
     video.currentTime = restore.current
     restore.current = null
-    if (resume.current && !live) void video.play().catch(() => {})
-  }
-
-  useEffect(() => () => observer.current?.disconnect(), [])
-
-  function watchScene(frame: HTMLIFrameElement) {
-    observer.current?.disconnect()
-    const body = frame.contentDocument?.body
-    if (!body) return
-    function status() {
-      const state = body?.dataset.scene
-      setSoftware(body?.dataset.renderer === 'cpu')
-      setRendering(state === 'ready' || state === 'unavailable' ? state : 'loading')
-    }
-    // Keep the caption accurate on a retry or a lost graphics context.
-    observer.current = new MutationObserver(status)
-    observer.current.observe(body, { attributes: true, attributeFilter: ['data-scene'] })
-    status()
-  }
-
-  function show(next: boolean) {
-    if (next === live) return
-    observer.current?.disconnect()
-    setRendering('loading')
-    setSoftware(false)
-    setLive(next)
+    if (resume.current) void video.play().catch(() => {})
   }
 
   return (
     <figure id="the-film" className="not-prose my-7 scroll-mt-20">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-2 border-b border-gray-200 dark:border-gray-700">
-        <div role="group" aria-label="Choose a preview" className="flex gap-4 sm:gap-6">
-          <button type="button" className={tab} aria-pressed={!live} onClick={() => show(false)}>Film · 30s</button>
-          <button type="button" className={tab + ' flex items-center gap-1.5'} aria-pressed={live} onClick={() => show(true)}>
-            <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinejoin="round" aria-hidden>
-              <path d="m10 1 8 4.5v9L10 19l-8-4.5v-9zM2 5.5l8 4.6 8-4.6M10 10v9" />
-            </svg>
-            Live 3D
-          </button>
-        </div>
-        {live ? (
-          <a href={scene} target="_blank" rel="noopener" className="py-2 text-sm underline underline-offset-4">Full page ↗</a>
-        ) : (
-          <button type="button" aria-pressed={hq} aria-label="High quality 1080p film" onClick={() => changePrint()}
-            className="flex min-h-11 items-center gap-2 text-sm">
-            <span className={muted}>{hq ? '1080p' : '720p'}</span>
-            <span className={'rounded border px-1.5 py-0.5 text-xs font-medium ' + (hq ? 'border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-gray-950' : 'border-gray-300 dark:border-gray-600')}>HQ</span>
-          </button>
-        )}
-      </div>
       <video
-        hidden={live} ref={player} className="site-media aspect-video w-full" src={small}
+        ref={player} className="site-media aspect-video w-full" src={small}
         poster={path + 'poster.jpg'} preload="none" muted controls playsInline
         aria-label="Thirty-second silent film. A walk, the source photograph, 121 iterations, a comparison and a turn towards the mountains in wireframe."
         onStalled={e => {
@@ -149,32 +95,21 @@ export function MeadowPlayer() {
       >
         <a href={film}>Open the film</a>
       </video>
-      {!live && (failed || stalled) && (
+      {(failed || stalled) && (
         <p role="status" className="mt-2 text-sm">
           {failed ? 'The film could not play.' : 'The film is taking a while to load.'}{' '}
           <button type="button" className="underline" onClick={() => changePrint(true)}>Retry</button>
         </p>
       )}
-      {live && (
-        <div className="relative overflow-hidden rounded-sm bg-[#101613]">
-          <iframe
-            className="block w-full border-0"
-            style={{ height: 'clamp(325px, calc(min(100vw - 2rem, 54rem) * 0.553 + 170px), 660px)' }}
-            allowFullScreen src={scene} title="Walk through the 3D meadow" onLoad={event => watchScene(event.currentTarget)}
-          />
-          {rendering === 'loading' && <div role="status" className="absolute inset-0 grid place-items-center bg-[#101613] text-sm text-white">Loading the 3D meadow…</div>}
-        </div>
-      )}
-      <figcaption className={'mt-3 text-sm leading-relaxed ' + muted}>
-        {!live
-          ? 'The film is silent. Select HQ for 1080p or Live 3D to move the camera yourself.'
-          : rendering === 'unavailable'
-            ? 'The Film tab also has a high-quality 1080p version.'
-            : software
-              ? 'Live 3D is running on the CPU. Drag to move, press play for the walk or try Mesh. HQ sharpens this point cloud.'
-              : 'Drag to move. Shift-drag to look around. Try Mesh, or press play for the walk. HQ restores the full detail when you stop.'}
+      <figcaption className="mt-1 flex items-center justify-between gap-3 text-sm">
+        <span className={muted}>Silent film · 30 seconds</span>
+        <button type="button" aria-pressed={hq} aria-label="High quality 1080p film" onClick={() => changePrint()}
+          title={hq ? 'Switch to 720p' : 'Switch to 1080p'} className="flex min-h-11 items-center gap-2">
+          <span className={muted}>{hq ? '1080p' : '720p'}</span>
+          <span className={'rounded border px-1.5 py-0.5 text-xs font-medium ' + (hq ? 'border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-gray-950' : 'border-gray-300 dark:border-gray-600')}>HQ</span>
+        </button>
       </figcaption>
-      <div className="mt-2 flex flex-wrap gap-x-7 text-sm">
+      <div className="flex flex-wrap gap-x-7 text-sm">
         <Download href={film}>Download MP4 · 1080p · 71 MB</Download>
         <Download href={portable}>Download 3D scene · HTML · 34 MB</Download>
       </div>

@@ -8,8 +8,10 @@ and [motion viewer](../../src/motion/README.md). The custom domain list was empt
 at publication. The bucket allows GET and HEAD from both site domains and
 `http://localhost:4173` and `http://localhost:5173`.
 
-The same-origin `public/blog/walking-into-a-photo/meadow.html` is the executable
-viewer. It loads the baked lighting or the 3D point data from R2 on demand.
+The blog post shows the film and offers both downloads. The standalone
+viewer at `public/blog/walking-into-a-photo/meadow.html` stays available at its
+original URL for existing links. It loads the baked lighting or the 3D point
+data from R2 on demand.
 The self-contained download is a separate HTML file in R2 containing both
 renderers and their data. The two downloads use `Content-Disposition: attachment`
 so browser downloads work across origins. The MP4s, photos, article illustrations,
@@ -61,8 +63,9 @@ article metadata, viewer resource URLs, preparation script and redirects
 together when bumping the prefix.
 
 In Chrome, check the film's 720p and 1080p switch mid-playback, both downloads,
-the six comparisons and jumps in the archive. Test the embedded 3D viewer
-and its full-page link with hardware acceleration enabled and disabled.
+the six comparisons and jumps in the archive. The post should load no 3D
+viewer or scene data. Test the standalone viewer separately with hardware
+acceleration enabled and disabled.
 Append `?cpu=1` to the viewer URL to force the CPU renderer. Open the downloaded
 HTML without a network connection and try the camera menu and HQ switch.
 The WURLD command `node test/meadow.mjs --online` in `web/` checks both
