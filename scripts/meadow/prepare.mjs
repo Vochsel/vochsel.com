@@ -1,6 +1,6 @@
 // Refresh the article from an existing WURLD shoot. Only the exported
 // assets live in the public tree. The site builds without WURLD or FFmpeg.
-// First run "npm run meadow:bundle -- --online" in wurld/web, then
+// First follow the viewer build in README.md, then run
 // "node scripts/meadow/prepare.mjs --capture" from the site root.
 // Omit --capture on subsequent runs to reuse the camera renders.
 import { execFileSync } from 'node:child_process'
@@ -10,7 +10,8 @@ import { join, resolve } from 'node:path'
 
 const site = fileURLToPath(new URL('../../', import.meta.url))
 const input = resolve(process.env.MEADOW_DIR || join(site, '../wurld/shots/meadow'))
-const output = join(site, 'public/blog/walking-into-a-photo')
+const output = join(input, 'online/cdn/v1')
+const viewer = join(site, 'public/blog/walking-into-a-photo')
 const media = name => join(output, name)
 const source = name => join(input, name)
 const read = name => JSON.parse(readFileSync(source(name + '.json'), 'utf8'))
@@ -76,5 +77,16 @@ for (const [name, w, h] of [['og', 1200, 630], ['thumb', 600, 338], ['poster', 1
     '-vf', 'scale=' + w + ':' + h + ':force_original_aspect_ratio=increase:flags=lanczos,crop=' + w + ':' + h,
     '-pix_fmt', 'yuvj444p', '-q:v', '4', media(name + '.jpg'))
 }
-if (!process.argv.includes('--media-only')) copyFileSync(source('online/meadow.html'), media('meadow.html'))
+if (!process.argv.includes('--media-only')) {
+  mkdirSync(viewer, { recursive: true })
+  const html = readFileSync(source('online/hosted.html'), 'utf8')
+  if (!html.includes('data-assets="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/"')) {
+    throw Error('Build the online viewer with MEADOW_CDN as described in README.md')
+  }
+  copyFileSync(source('online/hosted.html'), join(viewer, 'meadow.html'))
+  copyFileSync(source('online/meadow.html'), media('meadow.html'))
+  for (const layer of ['lighting','valley','east','west','foot','lookout','trees','hill','ridge','farm','flowers']) {
+    copyFileSync(source('online/points/' + layer + '.bin'), media(layer + '.bin'))
+  }
+}
 console.log('Prepared', captions.length, 'checks, scene, film and comparisons in', output)

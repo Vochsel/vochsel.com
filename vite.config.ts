@@ -174,7 +174,7 @@ interface PageMeta {
 function setHtmlMeta(template: string, meta: PageMeta): string {
   const fullTitle = `${meta.title} | vochsel`
   const canonicalUrl = `${SITE_URL}${meta.path}`
-  const imageUrl = `${SITE_URL}${meta.image ?? ogImageFor(meta.path)}`
+  const imageUrl = new URL(meta.image ?? ogImageFor(meta.path), SITE_URL).href
   const escapedTitle = escapeXml(fullTitle)
   const escapedDescription = escapeXml(meta.description)
   const escapedUrl = escapeXml(canonicalUrl)

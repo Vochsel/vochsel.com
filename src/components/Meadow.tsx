@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import captions from '../data/meadowChecks.json'
 
-const path = '/blog/walking-into-a-photo/'
+const path = 'https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/'
 const film = path + 'meadow-linkedin-share.mp4'
 const small = path + 'meadow-720.mp4'
-const scene = path + 'meadow.html'
+const scene = '/blog/walking-into-a-photo/meadow.html'
+const portable = path + 'meadow.html'
 
 const muted = 'text-gray-600 dark:text-gray-400'
 const tab = 'min-h-11 border-b-2 border-transparent px-1 text-sm text-gray-500 hover:text-gray-900 focus-visible:outline-offset-2 aria-pressed:border-current aria-pressed:font-medium aria-pressed:text-gray-950 dark:text-gray-400 dark:hover:text-gray-100 dark:aria-pressed:text-white'
@@ -26,6 +27,8 @@ export function MeadowPlayer() {
   const [live, setLive] = useState(false)
   const [hq, setHq] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [stalled, setStalled] = useState(false)
+  const [software, setSoftware] = useState(false)
   const [rendering, setRendering] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const observer = useRef<MutationObserver | null>(null)
   const resume = useRef(false)
@@ -63,15 +66,18 @@ export function MeadowPlayer() {
     }
   }, [live])
 
-  function changePrint() {
+  function changePrint(retry = false) {
     const video = player.current!
     if (restore.current === null) {
       resume.current = !video.paused
       restore.current = video.currentTime
     }
     setFailed(false)
-    setHq(!hq)
-    video.src = hq ? small : film
+    setStalled(false)
+    const high = retry ? hq : !hq
+    setHq(high)
+    video.preload = 'auto'
+    video.src = (high ? film : small) + (retry ? '?retry=1' : '')
     video.load()
   }
 
@@ -91,6 +97,7 @@ export function MeadowPlayer() {
     if (!body) return
     function status() {
       const state = body?.dataset.scene
+      setSoftware(body?.dataset.renderer === 'cpu')
       setRendering(state === 'ready' || state === 'unavailable' ? state : 'loading')
     }
     // Keep the caption accurate on a retry or a lost graphics context.
@@ -103,6 +110,7 @@ export function MeadowPlayer() {
     if (next === live) return
     observer.current?.disconnect()
     setRendering('loading')
+    setSoftware(false)
     setLive(next)
   }
 
@@ -121,7 +129,7 @@ export function MeadowPlayer() {
         {live ? (
           <a href={scene} target="_blank" rel="noopener" className="py-2 text-sm underline underline-offset-4">Full page ↗</a>
         ) : (
-          <button type="button" aria-pressed={hq} aria-label="High quality 1080p film" onClick={changePrint}
+          <button type="button" aria-pressed={hq} aria-label="High quality 1080p film" onClick={() => changePrint()}
             className="flex min-h-11 items-center gap-2 text-sm">
             <span className={muted}>{hq ? '1080p' : '720p'}</span>
             <span className={'rounded border px-1.5 py-0.5 text-xs font-medium ' + (hq ? 'border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-gray-950' : 'border-gray-300 dark:border-gray-600')}>HQ</span>
@@ -132,11 +140,21 @@ export function MeadowPlayer() {
         hidden={live} ref={player} className="site-media aspect-video w-full" src={small}
         poster={path + 'poster.jpg'} preload="none" muted controls playsInline
         aria-label="Thirty-second silent film. A walk, the source photograph, 121 iterations, a comparison and a turn towards the mountains in wireframe."
+        onStalled={e => {
+          const v = e.currentTarget
+          if (v.readyState < 2 && (v.seeking || !v.paused || restore.current !== null)) setStalled(true)
+        }}
+        onPlaying={() => setStalled(false)} onCanPlay={() => setStalled(false)}
         onLoadedMetadata={ready} onError={() => { restore.current = null; setFailed(true) }}
       >
         <a href={film}>Open the film</a>
       </video>
-      {!live && failed && <p role="alert" className="mt-2 text-sm">This version couldn't play. Try the other quality or download the MP4 below.</p>}
+      {!live && (failed || stalled) && (
+        <p role="status" className="mt-2 text-sm">
+          {failed ? 'The film could not play.' : 'The film is taking a while to load.'}{' '}
+          <button type="button" className="underline" onClick={() => changePrint(true)}>Retry</button>
+        </p>
+      )}
       {live && (
         <div className="relative overflow-hidden rounded-sm bg-[#101613]">
           <iframe
@@ -152,11 +170,13 @@ export function MeadowPlayer() {
           ? 'The film is silent. Select HQ for 1080p or Live 3D to move the camera yourself.'
           : rendering === 'unavailable'
             ? 'The Film tab also has a high-quality 1080p version.'
-            : 'Drag to move. Shift-drag to look around. Try Mesh, or press play for the walk. HQ restores the full detail when you stop.'}
+            : software
+              ? 'Live 3D is running on the CPU. Drag to move, press play for the walk or try Mesh. HQ sharpens this point cloud.'
+              : 'Drag to move. Shift-drag to look around. Try Mesh, or press play for the walk. HQ restores the full detail when you stop.'}
       </figcaption>
       <div className="mt-2 flex flex-wrap gap-x-7 text-sm">
         <Download href={film}>Download MP4 · 1080p · 71 MB</Download>
-        <Download href={scene}>Download 3D scene · HTML · 6 MB</Download>
+        <Download href={portable}>Download 3D scene · HTML · 34 MB</Download>
       </div>
     </figure>
   )
@@ -231,6 +251,9 @@ const landmarks = [
 export function MeadowChecks() {
   const video = useRef<HTMLVideoElement>(null)
   const pending = useRef<number | null>(null)
+  const playWhenReady = useRef(false)
+  const [requested, setRequested] = useState(false)
+  const [prepared, setPrepared] = useState(false)
   const [step, setStep] = useState(1)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState(false)
@@ -239,16 +262,21 @@ export function MeadowChecks() {
   function jump(index: number) {
     const v = video.current!
     v.pause()
+    playWhenReady.current = false
     setStep(index)
     if (v.readyState === 0) {
-      // Some mobile browsers ignore preload until the first interaction.
-      if (pending.current === null) v.load()
+      setRequested(true)
       pending.current = index
     } else v.currentTime = (index - 0.5) / fps
   }
 
   function play() {
     const v = video.current!
+    if (v.readyState === 0) {
+      setRequested(true)
+      playWhenReady.current = true
+      return
+    }
     if (v.paused) {
       if (step === end) v.currentTime = 0
       pending.current = null
@@ -258,12 +286,50 @@ export function MeadowChecks() {
 
   useEffect(() => {
     const v = video.current!
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
     const watch = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting && !v.paused) v.pause()
+      if (entry.isIntersecting && !saveData) setRequested(true)
+      if (!entry.isIntersecting) {
+        playWhenReady.current = false
+        v.pause()
+      }
     })
     watch.observe(v)
     return () => watch.disconnect()
   }, [])
+
+  // Scrubbing can otherwise start and cancel a range request on every
+  // seek. Fetch the 4.7 MB archive once when it comes into view.
+  useEffect(() => {
+    if (!requested) return
+    const v = video.current!
+    const abort = new AbortController()
+    let local = ''
+    const timeout = window.setTimeout(() => abort.abort(), 20000)
+    const source = path + 'checks.mp4'
+    let active = true
+    fetch(source, { signal: abort.signal })
+      .then(response => {
+        if (!response.ok) throw Error('Archive unavailable')
+        return response.blob()
+      })
+      .then(blob => {
+        if (!active) return
+        local = URL.createObjectURL(blob)
+        v.src = local
+      })
+      .catch(() => {
+        // A native video element can still stream if fetch was blocked.
+        if (active) v.src = source
+      })
+      .finally(() => window.clearTimeout(timeout))
+    return () => {
+      active = false
+      window.clearTimeout(timeout)
+      abort.abort()
+      if (local) URL.revokeObjectURL(local)
+    }
+  }, [requested])
 
   useEffect(() => {
     if (!running) return
@@ -281,16 +347,23 @@ export function MeadowChecks() {
   return (
     <figure className="not-prose my-7">
       <video
-        className="site-media aspect-video w-full" ref={video} muted playsInline preload="metadata"
-        poster={path + 'start.webp'} src={path + 'checks.mp4'} aria-label="All 121 saved 3D renders in order"
+        className="site-media aspect-video w-full" ref={video} muted playsInline preload="auto"
+        poster={path + 'start.webp'} aria-label="All 121 saved 3D renders in order"
         onPlay={() => setRunning(true)} onPause={() => setRunning(false)} onEnded={() => setStep(end)}
         onLoadedMetadata={() => {
+          setPrepared(true)
+          const v = video.current!
           if (pending.current !== null) {
-            jump(pending.current)
+            v.currentTime = (pending.current - 0.5) / fps
             pending.current = null
+          }
+          if (playWhenReady.current) {
+            playWhenReady.current = false
+            void v.play().catch(() => {})
           }
         }} onError={() => setError(true)}
       />
+      {requested && !prepared && !error && <p role="status" className={'mt-1 text-sm ' + muted}>Loading the 121 renders…</p>}
       {error ? <a className="text-sm underline" href={path + 'checks.mp4'}>Open all the checks as a video</a> : (
         <>
           <div className="mt-2 flex items-center gap-1 text-sm sm:gap-3">

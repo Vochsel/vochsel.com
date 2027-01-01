@@ -3,8 +3,8 @@ title: "Can I walk into a photograph?"
 date: "2027-01-01"
 excerpt: I asked Codex to rebuild a meadow in 3D and spent a good chunk of New Year’s Day trying to make a shed look worse.
 visible: true
-image: /blog/walking-into-a-photo/og.jpg
-thumbnail: /blog/walking-into-a-photo/thumb.jpg
+image: https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/og.jpg
+thumbnail: https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/thumb.jpg
 ---
 
 import { Figure, Journey, Row } from '../../components/Splat'
@@ -38,8 +38,8 @@ The one on the left. Drag the line across, then have a look at the sheds.
 The bigger shed is about 150 pixels wide in the original. You can just about make out the individual planks. I ended up with warped boards, split ends, dark patches where the timber meets the ground and little streaks of rust running down from the nails.
 
 <Row>
-  <Figure src="/blog/walking-into-a-photo/barn-100.webp" alt="The larger shed at check 100 with clean rows of tiles and pale planks" caption="Check 100. Before I asked for more grunge." />
-  <Figure src="/blog/walking-into-a-photo/barn.webp" alt="The same view of the shed with stained boards, mottled tiles and tufts at the base" caption="Check 121. Have a look along the bottom of the boards." />
+  <Figure src="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/barn-100.webp" alt="The larger shed at check 100 with clean rows of tiles and pale planks" caption="Check 100. Before I asked for more grunge." />
+  <Figure src="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/barn.webp" alt="The same view of the shed with stained boards, mottled tiles and tufts at the base" caption="Check 121. Have a look along the bottom of the boards." />
 </Row>
 
 It's quite a lot of effort to go to for a shed you can barely see. I think it still looks a bit new.
@@ -69,8 +69,8 @@ For the ones halfway up a mountain, a little solid crown sticking up over a ridg
 For these two pictures I could go back to the code for an earlier version and move the camera 84 metres up the field. I'd saved the code each time as well as the pictures.
 
 <Row>
-  <Figure src="/blog/walking-into-a-photo/canopy-064.webp" alt="A close view of the dark, compact crowns along the field at check 64" caption="Check 64. See the layers of foliage on the tall one." />
-  <Figure src="/blog/walking-into-a-photo/canopy.webp" alt="The same trees at check 121 with visible limbs and smaller groups of leaves catching the light" caption="Check 121. Same camera. Follow a branch up through the leaves." />
+  <Figure src="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/canopy-064.webp" alt="A close view of the dark, compact crowns along the field at check 64" caption="Check 64. See the layers of foliage on the tall one." />
+  <Figure src="https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/canopy.webp" alt="The same trees at check 121 with visible limbs and smaller groups of leaves catching the light" caption="Check 121. Same camera. Follow a branch up through the leaves." />
 </Row>
 
 By check 65 those trees had trunks, branches, twigs and folded leaves. In **Live 3D**, pick **Under trees** from the camera menu and drag sideways. It's a good way to find out which bits I got away with from further back.
@@ -103,7 +103,11 @@ The walk takes 15½ seconds. The other 14½ seconds of the film happen while the
 
 I'd originally asked for 4K. At some point I was waiting for the render, looking at a blank WebGL window in Chrome and wondering how much longer this was going to take. I stopped it. The film I ended up wanting was 30 seconds at 1080p for LinkedIn.
 
-If your browser has as much luck with WebGL as mine did that day, you can still watch the whole thing in the **Film** tab.
+And then I opened my own post, clicked **Live 3D** and got the movie again. Chrome still wouldn't give me a WebGL context.
+
+So there's a second way of drawing it now. I took the 3D scene and measured the distance and colour of the surfaces I could see from ten different positions. Including a couple looking down at the grass where my feet would be. The browser can project those points through the same camera using the CPU.
+
+You can still walk, drag the camera around and switch on the wireframe. You'll find gaps if you look too far round the side of things. On this version **HQ** draws a denser view of the points. The download has both versions in it.
 
 ## What I actually typed
 

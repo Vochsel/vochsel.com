@@ -17,6 +17,9 @@
     }
   ],
   "redirects": [
+    { "source": "/blog/walking-into-a-photo/:asset.mp4", "destination": "https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/:asset.mp4", "permanent": false },
+    { "source": "/blog/walking-into-a-photo/:asset.jpg", "destination": "https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/:asset.jpg", "permanent": false },
+    { "source": "/blog/walking-into-a-photo/:asset.webp", "destination": "https://pub-70227b4b6ec941678ce6c123dfa917a6.r2.dev/blog/walking-into-a-photo/v1/:asset.webp", "permanent": false },
     { "source": "/blog/3d-printing", "destination": "/3d-printing", "permanent": true },
     { "source": "/blog/2026-11-11", "destination": "/blog/splatting-humans", "permanent": true }
   ],
