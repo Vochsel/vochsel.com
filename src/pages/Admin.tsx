@@ -1,18 +1,14 @@
 import { type FormEvent, useMemo, useState } from 'react'
-import { ConvexHttpClient } from 'convex/browser'
-import { api } from '../../convex/_generated/api'
 import { usePageTitle } from '../hooks/usePageTitle'
 
 type WaitlistEntry = {
   id: string
   email: string
-  country?: string
-  variant?: 'art' | 'object' | 'music'
-  source?: string
+  country: string | null
+  variant: 'art' | 'object' | 'music' | null
+  source: string | null
   createdAt: number
 }
-
-const convex = new ConvexHttpClient(import.meta.env.VITE_CONVEX_URL)
 
 const interestLabels = {
   art: 'Art',
@@ -57,11 +53,18 @@ export default function Admin() {
     setError('')
 
     try {
-      const result = await convex.query(api.waitlist.list, { password })
-      setEntries(result)
+      const response = await fetch('/api/waitlist', {
+        headers: { Authorization: `Bearer ${encodeURIComponent(password)}` },
+      })
+      if (!response.ok) {
+        setEntries(null)
+        setError(response.status === 401 ? 'That password did not work.' : 'Could not load signups. Try again in a moment.')
+        return
+      }
+      setEntries(await response.json())
     } catch {
       setEntries(null)
-      setError('That password did not work.')
+      setError('Could not load signups. Try again in a moment.')
     } finally {
       setLoading(false)
     }
@@ -165,7 +168,7 @@ export default function Admin() {
                 </td>
                 <td className="px-3 py-4">{entry.variant ? interestLabels[entry.variant] : 'Legacy'}</td>
                 <td className="px-3 py-4 text-gray-500">{entry.country ?? '—'}</td>
-                <td className="max-w-48 truncate px-3 py-4 text-gray-500" title={entry.source}>{entry.source ?? '—'}</td>
+                <td className="max-w-48 truncate px-3 py-4 text-gray-500" title={entry.source ?? undefined}>{entry.source ?? '—'}</td>
                 <td className="whitespace-nowrap py-4 pl-5 text-gray-500">{formatDate(entry.createdAt)}</td>
               </tr>
             ))}
